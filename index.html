@@ -83,11 +83,20 @@ main section{padding:38px 0}
 #owner{display:flex;align-items:center;gap:clamp(14px,3vw,32px)}
 #owner svg{width:clamp(48px,9vw,94px);flex:none;filter:drop-shadow(0 5px #543187)}
 #owner h2{font:900 clamp(19px,5vw,52px) monospace;color:#d6b5ff;margin:6px 0 0;overflow-wrap:anywhere}
+.strike-policy{padding:22px 26px;background:#322036;border-left:5px solid #ff936e}
+.strike-policy strong{font:900 clamp(20px,3vw,28px) monospace;color:#ffbc98}
+.strike-policy p{margin:6px 0 0}
+.rules-list{padding:0 0 0 2.6rem;margin:18px 0 0;color:#cdc6dd}
+.rules-list li{padding:15px 8px;border-bottom:1px solid #38314e;overflow-wrap:anywhere}
+.rules-list li::marker{font:bold 18px monospace;color:#ffca63}
+.rules-list strong{color:#fff7ed}
+#owner p{margin:5px 0 0;color:#cdc6dd}
+@media(min-width:801px) and (max-width:1000px){header nav{gap:12px}header{width:96%;gap:8px}}
 </style>
 </head>
 <body id="top">
 <header><a class="brand" href="#top"><span class="logo"></span>AAN SMP</a>
-<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><a href="#owner">Owner</a><button data-join>How to join</button></nav></header>
+<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><a href="#rules">Rules</a><a href="#owner">Owner</a><button data-join>How to join</button></nav></header>
 <main>
 <div class="hero">
 <canvas aria-hidden="true"></canvas>
@@ -161,13 +170,36 @@ main section{padding:38px 0}
 </div>
 <p class="rank-help">Curious about rank perks or how to qualify? Ask in <a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">AAN SMP Discord ↗</a>.</p>
 </section>
+<section id="rules" aria-labelledby="rules-title">
+<small>AAN SMP · Community</small>
+<h2 id="rules-title">Server rules</h2>
+<div class="strike-policy">
+<strong>12 strikes = a server ban</strong>
+<p>Breaking a rule can earn you strikes. Strikes add up across offenses. Once you reach 12, you’re banned from AAN SMP.</p>
+</div>
+<ol class="rules-list">
+<li><strong>Respect everyone.</strong> Be kind and respectful to every member of the community.</li>
+<li><strong>Play fair.</strong> No hacks, macros, X-ray, or other cheats.</li>
+<li><strong>Have a reason for PvP.</strong> You can fight other players if you have a reason. Farming kills is forbidden.</li>
+<li><strong>Keep chat readable.</strong> Don’t spam the Gmail chat or the Minecraft server chat.</li>
+<li><strong>Protect bases near spawn.</strong> Griefing is allowed only outside the 2,000 × 2,000 spawn area. Inside that area, stealing from chests is the only exception. Griefing another player’s base near spawn will get you punished. AAN SMP is not an anarchy server.</li>
+<li><strong>Earn VIP and MVP.</strong> These ranks take hundreds of days of play on the server. Don’t beg for either rank.</li>
+<li><strong>Trade honestly.</strong> Trading is allowed. Scamming is forbidden. If you don’t trust the other player, ask someone with the OWNER or OG rank to act as a middleman.</li>
+<li><strong>No discrimination or threats.</strong> Discrimination and threats in-game or in real life are serious offenses and will result in punishment. Occasional joking threats are allowed, but don’t overuse them.</li>
+<li><strong>OWNER rank is exclusive.</strong> Only <code>AANSMPOWNER</code> has this rank. No other account can obtain it.</li>
+<li><strong>OG rank is exclusive.</strong> Only <code>thatpurpledude_</code>, <code>CosmicGamer125</code>, and <code>NathanPLayz0</code> have this rank. No other account can obtain it.</li>
+<li><strong>Respect the space managers.</strong> Shengxi Li and Avyan Saxena manage the chat space. Don’t interfere with their actions in chat.</li>
+<li><strong>Netherite is unlocked.</strong> You may use netherite following the August 10, 2026 unlock.</li>
+<li><strong>Have fun! :)</strong></li>
+</ol>
+</section>
 <section id="owner" aria-label="Server owner">
 <svg viewBox="0 0 16 14" aria-hidden="true" shape-rendering="crispEdges">
 <path fill="#ae76ef" d="M1 3h2v2h2v2h1V4h1V1h2v3h1v3h1V5h2V3h2v8H1zM1 12h14v2H1z"/>
 <path fill="#e9caff" d="M1 3h2v6H1zM7 1h2v5H7zM13 3h2v6h-2z"/>
 <path fill="#ffcf67" d="M7 8h2v2H7zM3 12h10v1H3z"/>
 </svg>
-<div><small>AAN SMP · Owner</small><h2>thatpurpledude_</h2></div>
+<div><small>AAN SMP · Owner</small><h2>thatpurpledude_</h2><p>In-game rank: OG · OWNER account: <code>AANSMPOWNER</code></p></div>
 </section>
 </main>
 <footer><span>AAN SMP · Minecraft 26.3</span><a href="#top">Back to top ↑</a></footer>
