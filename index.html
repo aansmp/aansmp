@@ -36,7 +36,21 @@ h3{font-size:24px;margin:18px 0 5px}
 article p,footer{color:#cdc6dd;margin-top:0}
 footer{border-top:1px solid #38314e;padding:30px 0;font-size:14px}
 dialog{width:min(440px,92%);color:white}
-dialog::backdrop{background:#080718cc}
+dialog::backdrop{
+  background:rgba(7,3,19,.58);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open]{transition:opacity .24s ease,transform .28s cubic-bezier(.2,.85,.3,1)}
+  dialog[open]::backdrop{transition:opacity .24s ease}
+  dialog[open].closing{opacity:0;transform:translateY(10px) scale(.965);transition-duration:.19s}
+  dialog[open].closing::backdrop{opacity:0;transition-duration:.19s}
+  @starting-style{
+    dialog[open]{opacity:0;transform:translateY(16px) scale(.95)}
+    dialog[open]::backdrop{opacity:0}
+  }
+}
 dialog h2{font-size:32px;margin-bottom:18px}
 li{padding:6px}
 code{overflow-wrap:anywhere;color:#ffda94}
@@ -174,7 +188,7 @@ article p,.rank-list dd,.rules-list li{line-height:1.7;color:#d6cee6}
  .hero .guide-link{animation-delay:320ms}
  button,nav a,article{transition:background-color .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
 
- dialog[open]{animation:rift-entry .24s ease-out}
+
 }
 html{scroll-padding-top:calc(var(--nav-height,84px) + 10px)}
 .rift-nav{
@@ -347,7 +361,27 @@ html{scroll-padding-top:calc(var(--nav-height,84px) + 10px)}
 const serverAddress = "aansmps5.apect.host";
 const modal=document.querySelector("dialog"), copy=document.querySelector("#copy");
 document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>modal.showModal());
-document.querySelector("#close").onclick=()=>modal.close();
+function dismissJoin(){
+  if(!modal.open||modal.classList.contains("closing"))return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){modal.close();return}
+  modal.classList.add("closing");
+  function finish(){
+    clearTimeout(timer);
+    modal.removeEventListener("transitionend",onEnd);
+    modal.close();
+    modal.classList.remove("closing");
+  }
+  function onEnd(event){
+    if(event.target===modal&&!event.pseudoElement&&event.propertyName==="transform")finish();
+  }
+  const timer=setTimeout(finish,250);
+  modal.addEventListener("transitionend",onEnd);
+}
+document.querySelector("#close").onclick=dismissJoin;
+modal.addEventListener("cancel",event=>{
+  event.preventDefault();
+  dismissJoin();
+});
 if(serverAddress){
   const line=document.querySelector("#address");
   line.textContent="Enter this address and save. ";
