@@ -537,45 +537,63 @@ function aurora(c,w,h,t,hero){
   document.addEventListener("visibilitychange",sync);
   sync();
 })();
-// Replay on re-entry from either edge, only resetting after a full exit.
+// Use the visible reading area below the sticky header for both directions.
 (()=>{
-  if(!window.IntersectionObserver||!Element.prototype.animate)return;
+  if(!Element.prototype.animate)return;
+  const bar=document.querySelector(".rift-nav");
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
-  const seen=new WeakSet(),inside=new WeakSet(),running=new Map();
+  const nodes=[...document.querySelectorAll(".hero>div>*,main section:not(#owner)>:is(small,h2,p),article,.strike-policy,.rules-list li,#owner,footer")];
+  const inside=new Set(),running=new Map();
+  let pending=false,first=true,lastY=scrollY;
   function cancel(el){
     running.get(el)?.cancel();
     running.delete(el);
   }
-  const observer=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      const el=entry.target;
-      const first=!seen.has(el);
-      seen.add(el);
-      if(!entry.isIntersecting){
+  function refresh(){
+    pending=false;
+    const top=bar.getBoundingClientRect().bottom;
+    const bottom=innerHeight;
+    const up=scrollY<lastY;
+    lastY=scrollY;
+    const next=[];
+    for(const el of nodes){
+      const rect=el.getBoundingClientRect();
+      const overlap=Math.min(bottom,rect.bottom)-Math.max(top,rect.top);
+      if(overlap<=0){
         inside.delete(el);
         cancel(el);
         continue;
       }
-      const hero=el.matches(".hero>div>*");
-      // CSS already handles the hero's first paint.
-      if(first&&hero){inside.add(el);continue}
-      if(inside.has(el)||entry.intersectionRatio<.08)continue;
+      if(inside.has(el))continue;
+      if(first&&el.matches(".hero>div>*")){inside.add(el);continue}
+      if(overlap<Math.min(26,rect.height*.6))continue;
       inside.add(el);
       if(motion.matches||el.matches(":focus-within"))continue;
       const prev=el.previousElementSibling;
-      const paired=prev&&el.matches("article")&&prev.offsetTop===el.offsetTop;
-      const fromTop=entry.boundingClientRect.top<0;
+      const paired=el.matches("article")&&prev&&prev.offsetTop===el.offsetTop;
+      next.push({el,paired,shift:Math.min(14,rect.height*.35)});
+    }
+    first=false;
+    for(const {el,paired,shift} of next){
       const anim=el.animate([
-        {opacity:0,translate:fromTop?"0 -14px":"0 14px"},
+        {opacity:0,translate:"0 "+(up?-shift:shift)+"px"},
         {opacity:1,translate:"0 0"}
-      ],{duration:440,delay:paired?65:0,fill:"backwards",easing:"cubic-bezier(.2,.75,.22,1)"});
+      ],{duration:480,delay:paired?55:0,fill:"backwards",easing:"cubic-bezier(.2,.75,.22,1)"});
       running.set(el,anim);
       anim.onfinish=()=>{if(running.get(el)===anim)running.delete(el)};
     }
-  },{threshold:[0,.08]});
-  document.querySelectorAll(".hero>div>*,main section:not(#owner)>:is(small,h2,p),article,.strike-policy,.rules-list li,#owner,footer")
-    .forEach(el=>observer.observe(el));
-  motion.addEventListener("change",()=>{if(motion.matches)running.forEach((_,el)=>cancel(el))});
+  }
+  function queue(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(refresh);
+  }
+  window.addEventListener("scroll",queue,{passive:true});
+  window.addEventListener("resize",queue);
+  window.addEventListener("pageshow",queue);
+  new ResizeObserver(queue).observe(bar);
+  motion.addEventListener("change",()=>running.forEach((_,el)=>cancel(el)));
+  refresh();
 })();
 // Keep anchored headings clear of the navigation even when links wrap.
 const navBar=document.querySelector(".rift-nav");
