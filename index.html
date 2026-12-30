@@ -80,11 +80,14 @@ header nav a[href="#economy"]{display:inline}
 main section{padding:38px 0}
 }
 #economy #commands+p{margin:0 0 24px}
+#owner{display:flex;align-items:center;gap:clamp(14px,3vw,32px)}
+#owner svg{width:clamp(48px,9vw,94px);flex:none;filter:drop-shadow(0 5px #543187)}
+#owner h2{font:900 clamp(19px,5vw,52px) monospace;color:#d6b5ff;margin:6px 0 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body id="top">
 <header><a class="brand" href="#top"><span class="logo"></span>AAN SMP</a>
-<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><button data-join>How to join</button></nav></header>
+<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><a href="#owner">Owner</a><button data-join>How to join</button></nav></header>
 <main>
 <div class="hero">
 <canvas aria-hidden="true"></canvas>
@@ -141,7 +144,7 @@ main section{padding:38px 0}
 </section>
 <section id="ranks">
 <small>AAN SMP · Ranks</small>
-<h2>Who’s who on AAN SMP</h2>
+<h2>Ranks on the AAN SMP</h2>
 <div class="guide-grid">
 <article style="--tone:#a7df86"><h3>Community roles</h3>
 <dl class="rank-list">
@@ -157,6 +160,14 @@ main section{padding:38px 0}
 </dl><p>Plus signs show a player’s rank tier. Look for the Mod or Helper role when you need server support.</p></article>
 </div>
 <p class="rank-help">Curious about rank perks or how to qualify? Ask in <a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">AAN SMP Discord ↗</a>.</p>
+</section>
+<section id="owner" aria-label="Server owner">
+<svg viewBox="0 0 16 14" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="#ae76ef" d="M1 3h2v2h2v2h1V4h1V1h2v3h1v3h1V5h2V3h2v8H1zM1 12h14v2H1z"/>
+<path fill="#e9caff" d="M1 3h2v6H1zM7 1h2v5H7zM13 3h2v6h-2z"/>
+<path fill="#ffcf67" d="M7 8h2v2H7zM3 12h10v1H3z"/>
+</svg>
+<div><small>AAN SMP · Owner</small><h2>thatpurpledude_</h2></div>
 </section>
 </main>
 <footer><span>AAN SMP · Minecraft 26.3</span><a href="#top">Back to top ↑</a></footer>
