@@ -125,6 +125,51 @@ body{isolation:isolate}
 .hero{background-color:#080510}
 article{background:linear-gradient(125deg,#211239eb,#100b20eb)}
 @media(prefers-reduced-motion:reduce){#night-sky{display:none}}
+/* Ender Rift typography and spacing */
+header,main section,footer{width:min(1080px,90%)}
+header{padding:16px 0}
+nav{font-size:14px;font-weight:600}
+nav a:not(:first-child){color:#e5deef}
+nav a:not(:first-child):hover{color:#d9a2ff}
+nav a:first-child{background:#291643;border-color:#8e5bc6;box-shadow:none}
+nav a:first-child:hover{background:#462572}
+.hero button{font-size:20px;border:1px solid #eddbff;box-shadow:0 0 22px #a73aff80,inset 0 0 14px #e4afff45}
+.hero .guide-link{color:#e0d3f4;font-weight:600}
+main section{padding-block:clamp(48px,6vw,84px)}
+main section+section,footer{border-color:#c59dff26}
+section>small,#owner small{display:block;font:700 12px/1.5 system-ui;letter-spacing:.17em;color:#cba5ff}
+section h2{font-size:clamp(32px,4.4vw,48px);margin:10px 0 30px;text-wrap:balance}
+#economy>.lead{margin:-8px 0 32px;max-width:68ch}
+#commands{margin-top:48px}
+.grid,.guide-grid{gap:18px}
+article{padding:clamp(20px,2.6vw,32px);border:1px solid #b79bff38;border-radius:16px;background:linear-gradient(130deg,#201434ed,#110d20eb);box-shadow:none}
+.guide-grid article h3{font-size:22px;letter-spacing:-.025em;color:#f5efff}
+.grid article h3{font-size:clamp(21px,2.5vw,27px)}
+article p,.rank-list dd,.rules-list li{line-height:1.7;color:#d6cee6}
+.rules-list{max-width:88ch}
+.rules-list li{padding:17px 6px;border-color:#ba9ae921}
+.rules-list li::marker{font-size:15px}
+.strike-policy{border-left-width:3px}
+:focus-visible{outline:3px solid #e5bcff;outline-offset:5px}
+@media(max-width:860px){
+ header{flex-direction:column;gap:10px}
+ header nav{justify-content:center;flex-wrap:wrap;gap:10px 16px}
+ header nav a:first-child{padding:6px 12px}
+ .guide-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes rift-entry{from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}
+ header,.hero>div>*{animation:rift-entry .58s cubic-bezier(.2,.75,.22,1) backwards}
+ .hero h1{animation-delay:65ms}
+ .hero small{display:block;animation-delay:130ms}
+ .hero p{animation-delay:180ms}
+ #server-status{animation-delay:225ms}
+ .hero button{animation-delay:270ms}
+ .hero .guide-link{animation-delay:320ms}
+ button,nav a,article{transition:background-color .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+ article:hover{border-color:#b782ef85}
+ dialog[open]{animation:rift-entry .24s ease-out}
+}
 </style>
 </head>
 <body id="top">
@@ -461,6 +506,25 @@ function aurora(c,w,h,t,hero){
   reduced.addEventListener("change",sync);
   document.addEventListener("visibilitychange",sync);
   sync();
+})();
+// Reveal each element once. Content stays visible without animation support.
+(()=>{
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  if(motion.matches||!window.IntersectionObserver||!Element.prototype.animate)return;
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      const el=entry.target;
+      observer.unobserve(el);
+      if(motion.matches||el.matches(":focus-within"))continue;
+      const prev=el.previousElementSibling;
+      const paired=prev&&el.matches("article")&&prev.offsetTop===el.offsetTop;
+      el.animate([{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"translateY(0)"}],
+        {duration:480,delay:paired?85:0,fill:"backwards",easing:"cubic-bezier(.2,.75,.22,1)"});
+    }
+  },{threshold:0});
+  document.querySelectorAll("main section:not(#owner)>:is(small,h2,p), article, .strike-policy, .rules-list li, #owner, footer")
+    .forEach(el=>observer.observe(el));
 })();
 </script>
 </body>
