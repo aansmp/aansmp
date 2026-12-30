@@ -570,7 +570,8 @@ new ResizeObserver(measureNav).observe(navBar);
     pending=false;
     const height=navBar.offsetHeight;
     const line=height+Math.max(18,(innerHeight-height)*.22);
-    const bottom=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    const bottom=scrollY+innerHeight>=document.documentElement.scrollHeight-24 ||
+      items.at(-1)?.section.getBoundingClientRect().bottom<=innerHeight+2;
     let current=null;
     for(const item of items){
       if(bottom||item.section.getBoundingClientRect().top<=line)current=item.link;
@@ -586,6 +587,7 @@ new ResizeObserver(measureNav).observe(navBar);
     requestAnimationFrame(update);
   }
   window.addEventListener("scroll",schedule,{passive:true});
+  document.addEventListener("scrollend",update);
   window.addEventListener("resize",schedule);
   window.addEventListener("pageshow",schedule);
   new ResizeObserver(schedule).observe(document.body);
