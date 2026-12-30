@@ -170,12 +170,27 @@ article p,.rank-list dd,.rules-list li{line-height:1.7;color:#d6cee6}
  article:hover{border-color:#b782ef85}
  dialog[open]{animation:rift-entry .24s ease-out}
 }
+html{scroll-padding-top:calc(var(--nav-height,84px) + 10px)}
+.rift-nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(12,6,27,.91);
+  border-bottom:1px solid rgba(201,153,255,.18);
+  box-shadow:0 5px 24px rgba(6,2,17,.18);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .rift-nav{
+    background:linear-gradient(105deg,rgba(12,6,27,.68),rgba(34,13,61,.52),rgba(12,6,27,.68));
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    backdrop-filter:blur(18px) saturate(140%);
+  }
+}
+@media(max-width:860px){.rift-nav header{padding-block:9px;gap:6px}}
 </style>
 </head>
 <body id="top">
 <canvas id="night-sky" aria-hidden="true"></canvas>
-<header><a class="brand" aria-label="AAN SMP home" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44"><path fill="white" d="M1 43 24 1 47 43 24 18Z"/><path fill="#bb60ff" d="M11 43 24 27 37 43 24 37Z"/></svg></a>
-<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><a href="#rules">Rules</a><a href="#owner">Owner</a></nav></header>
+<div class="rift-nav"><header><a class="brand" aria-label="AAN SMP home" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44"><path fill="white" d="M1 43 24 1 47 43 24 18Z"/><path fill="#bb60ff" d="M11 43 24 27 37 43 24 37Z"/></svg></a>
+<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><a href="#rules">Rules</a><a href="#owner">Owner</a></nav></header></div>
 <main>
 <div class="hero"><canvas id="rift-effects" aria-hidden="true"></canvas><div>
 <h1 aria-label="AAN SMP"><svg viewBox="0 0 740 105" aria-hidden="true" fill="url(#silver)" fill-rule="evenodd">
@@ -526,6 +541,13 @@ function aurora(c,w,h,t,hero){
   document.querySelectorAll("main section:not(#owner)>:is(small,h2,p), article, .strike-policy, .rules-list li, #owner, footer")
     .forEach(el=>observer.observe(el));
 })();
+// Keep anchored headings clear of the navigation even when links wrap.
+const navBar=document.querySelector(".rift-nav");
+function measureNav(){
+  document.documentElement.style.setProperty("--nav-height",navBar.offsetHeight+"px");
+}
+measureNav();
+new ResizeObserver(measureNav).observe(navBar);
 </script>
 </body>
 </html>
