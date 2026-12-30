@@ -6,10 +6,19 @@
 <title>AAN SMP</title>
 <meta name="theme-color" content="#160b2d">
 <meta name="apple-mobile-web-app-title" content="AAN SMP">
-<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="icon" type="image/svg+xml" sizes="any" media="(hover: hover) and (pointer: fine)" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221024%22%20height%3D%221024%22%20viewBox%3D%220%200%2060%2060%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M7%2051%2030%209%2053%2051%2030%2026Z%22%2F%3E%3Cpath%20fill%3D%22%23bb60ff%22%20d%3D%22M17%2051%2030%2035%2043%2051%2030%2045Z%22%2F%3E%3C%2Fsvg%3E">
+<link id="tab-icon" rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADuklEQVRYw+2WT2hcVRTGf++9eSkRBcc2UpoUcaGiJf5DKF0kBFHSooKhWnRVhYRiRF25E0kruG4rbmytUsUK7cr/EG2bai1FMW39i7qYSKYJtI4l1Exm5r33uch505uXiXbGdKUHLnfm3HO/c77vnsu78F83r5VNkhqDec3DNb0jkzzdX3c2W4TfigKOhTZatqYKcNgHNg8DT7u+pY5nKbtsvRxgj3nJrwZ+sv+3ABedtcs+ilaOIGX/LNAJrAGey6wtr0lKh2dzp6RzumTnJXVlYq5IAYHNuyxxzYYk7c7ELHty3+Z1ksqWNLEhSXOSujOxV4T9AUsYOUeQ/n53WVVokLw3wzy24SrRt2xFNGi+Tx3GiaSqjcRR4bNlacYG7Dc7ydPGG5I06DRkWsQj/1qFDItQ0riBV2ze7hQ5klk7LanNxWiVfc7mpww47f5X4pqYmVA485vCuLbgaqYxwxmMls89L6ngdPzbUVnMFBSc2iV/fKf8mYKCaE5I2u/ETdje5vqhAfsRB/QDScHZ4/JBjG5VfnSr8iCmTsi3+/++E7/9n1Twsskdv4AbgK+BVcDnwMa9HcxueJlw+iQ1xbwH+F7Ag6vXkyt9T9Szk3bgE6AX+B24Bygw/91JYOGHaqmPUep/3pKPAwPRLLPrd9BmyV8AHgIeUMyL0yeJrr2ZtmiWMjAAfAOsNIxFZBcp4LBPK+0Gzlj1PVGZyV8PsqJ4jIpiNgOHgNj2BMCjXsChNT2suGkLlVw7XcAx4EbgDsNapIL/N0XtAOaA/qTG5OQR2qaOU1HM7cAbKZBZAuxTzJ1TX1KZPExbUmMS6AfKwEtLqeBn2AfGaiOwCehVws+lHwmLY1TjKnngAHBNBswz3ztJleuKR6mWfiBUwi/WC/2GF5N5OfkZkNjmEeBx4KvqBcKxZ4j+LAKwH7gNqAEfGXgv8CFQBW4F3rpYhKPDRJULhNbEjxmm7+S4JIlVk7J/EsgBe6Iy4cdbiNpXIjxeA4aAvcBu4FsWvoq7mX8lDQKvIwbL5/A2HSSXu4qa+RNgX5rL87wFCsTMv/MmgD2K8Y9sI25fhfB42JKttSK+MxDfRmC+IaALSPAYaL8eHd5GrBjfCi9YjriRAhhzgHj6BDrzKvghHpAH/jCmgVOwa66/vieponVD0NmH58RE6U3I3oLIZNLqDbD2vrq8JYdt3CA5jj+NKwHquhc6++o4SZo8y9i1BOD8KSiOLWpQAO5/s/GTe/QJ1ffbHp39Ajrugo67cdf+t7r9Bd2ar+X4a1mlAAAAAElFTkSuQmCC">
+<script>
+if (matchMedia("(pointer: coarse) and (hover: none)").matches) {
+  const mobileIcon = document.getElementById("tab-icon");
+  mobileIcon.href = "./icon-32.png";
+  const largeIcon = document.createElement("link");
+  largeIcon.rel = "icon";
+  largeIcon.type = "image/png";
+  largeIcon.sizes = "192x192";
+  largeIcon.href = "./icon-192.png";
+  document.head.appendChild(largeIcon);
+}
+</script>
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./site.webmanifest">
 <style>
