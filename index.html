@@ -17,7 +17,7 @@ header{height:76px}
 a{color:inherit;text-decoration:none}
 nav a:hover,footer a:hover{color:#ffca66}
 button{cursor:pointer;font:800 15px system-ui;color:#21152a;background:#e5acff;padding:12px 23px;border:0;border-top:3px solid #ffe6a0;box-shadow:0 5px #bc652d,0 8px #221632}
-button:hover{background:#ffdc8e;transform:translateY(-2px)}
+
 .hero{position:relative;isolation:isolate;min-height:clamp(550px,74vh,820px);display:grid;place-items:center;text-align:center;padding:45px 15px}
 
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 64%,#100f20),radial-gradient(ellipse,#24133880,transparent 69%);z-index:-1}
@@ -208,6 +208,15 @@ html{scroll-padding-top:calc(var(--nav-height,84px) + 10px)}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   article:hover{transform:translateY(-4px)}
+}
+@media (hover:hover) and (pointer:fine){
+  button:hover,.hero button:hover,nav a:first-child:hover{
+    border-color:#efd6ff;
+    box-shadow:0 8px 26px #710cff66,0 0 20px #ae56ffaa,inset 0 0 16px #d5a2ff55;
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  button:hover,nav a:first-child:hover{transform:translateY(-4px)}
 }
 </style>
 </head>
