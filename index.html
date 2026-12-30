@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AAN SMP • Minecraft Survival</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100f20;color:#fff7ed;font:16px/1.6 system-ui,sans-serif}
+header,footer,section{width:min(1120px,90%);margin:auto}
+header,footer,nav,.brand{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{height:76px}
+.brand{gap:12px;font:900 21px monospace;letter-spacing:1px}
+.logo{width:32px;height:32px;background:linear-gradient(#afe96a 23%,#589c45 23% 40%,#b66a45 40% 75%,#794336 75%);box-shadow:inset -7px 0 #25163138}
+a{color:inherit;text-decoration:none}
+nav a:hover,footer a:hover{color:#ffca66}
+button{cursor:pointer;font:800 15px system-ui;color:#21152a;background:#ffca63;padding:12px 23px;border:0;border-top:3px solid #ffe6a0;box-shadow:0 5px #bc652d,0 8px #221632}
+button:hover{background:#ffdc8e;transform:translateY(-2px)}
+.hero{position:relative;isolation:isolate;min-height:clamp(550px,74vh,820px);display:grid;place-items:center;text-align:center;padding:45px 15px}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-2;background:#41315e}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 64%,#100f20),radial-gradient(ellipse,#24133880,transparent 69%);z-index:-1}
+small{font:bold 14px monospace;letter-spacing:2px;color:#ffda94;text-transform:uppercase}
+h1{margin:22px auto 26px;width:min(800px,89vw);filter:drop-shadow(0 8px #392039) drop-shadow(0 4px #1c132e)}
+svg{display:block;width:100%}
+.hero p{font-size:clamp(17px,2vw,22px);font-weight:600;max-width:560px;margin:0 auto 30px;text-shadow:0 2px 5px #231228}
+.hero button{padding:16px 34px;font-size:18px}
+section{padding:64px 0 85px}
+h2{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.1;margin:12px 0 36px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+article,dialog{background:#201e35;padding:28px;border:2px solid #38314e;color:inherit}
+article{border-top:4px solid var(--tone)}
+article b{font:900 20px monospace;color:var(--tone)}
+h3{font-size:24px;margin:18px 0 5px}
+article p,footer{color:#cdc6dd;margin-top:0}
+footer{border-top:1px solid #38314e;padding:30px 0;font-size:14px}
+dialog{width:min(440px,92%);color:white}
+dialog::backdrop{background:#080718cc}
+dialog h2{font-size:32px;margin-bottom:18px}
+li{padding:6px}
+code{overflow-wrap:anywhere;color:#ffda94}
+@media(max-width:650px){.grid{grid-template-columns:1fr}nav{gap:12px;font-size:14px}header{gap:6px}.brand{font-size:16px;gap:6px}.logo{width:24px;height:24px}nav button{padding:8px 10px}.hero p{max-width:340px}}
+@media(max-width:520px){nav a[href="#economy"]{display:none}header{flex-wrap:wrap;height:auto;padding:14px 0}}
+</style>
+</head>
+<body id="top">
+<header><a class="brand" href="#top"><span class="logo"></span>AAN SMP</a>
+<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><button data-join>How to join</button></nav></header>
+<main>
+<div class="hero">
+<canvas aria-hidden="true"></canvas>
+<div>
+<small>Minecraft 26.3 &nbsp; / &nbsp; Survival</small>
+<h1 aria-label="AAN SMP">
+<svg viewBox="0 0 39 7" aria-hidden="true" fill="#fff4df" fill-rule="evenodd">
+<defs><path id="a" d="M0 7V1H1V0H4V1H5V7H3V5H2V7ZM2 2V4H3V2Z"/></defs>
+<use href="#a"/><use href="#a" x="6"/>
+<path d="M12 7V0H14V2H15V3H16V0H18V7H16V5H15V4H14V7Z"/>
+<g fill="#ffcc60">
+<path d="M21 0H26V2H23V3H26V7H21V5H24V4H21Z"/>
+<path d="M27 7V0H29V1H30V2H31V1H32V0H34V7H32V3H31V5H30V3H29V7Z"/>
+<path d="M35 7V0H39V5H37V7ZM37 2V3H38V2Z"/>
+</g></svg></h1>
+<p>Build a base. Trade with players. Make your fortune in a DonutSMP-style economy.</p>
+<button data-join>▶ &nbsp; Join AAN SMP</button>
+</div></div>
+<section id="economy">
+<small>How the economy works</small>
+<h2>From dirt to diamonds</h2>
+<div class="grid">
+<article style="--tone:#a7df86"><b>01 / Gather</b><h3>Start with a farm</h3><p>Plant your first crops or dig down for ore. Keep what you need for your base and set the rest aside to sell.</p></article>
+<article style="--tone:#ffca63"><b>02 / Trade</b><h3>Find a buyer</h3><p>Ask what other players are building. A stack of sand might be worth more to a glassmaker than another pile of iron.</p></article>
+<article style="--tone:#bcabff"><b>03 / Grow</b><h3>Put profits to work</h3><p>Spend your earnings on better tools, expand your farm, or buy the last few blocks for your next big build.</p></article>
+</div></section>
+</main>
+<footer><span>AAN SMP · Minecraft 26.3</span><a href="#top">Back to top ↑</a></footer>
+<dialog aria-labelledby="guide"><h2 id="guide">Join AAN SMP</h2>
+<ol><li>Launch Minecraft 26.3.</li><li>Open Multiplayer and choose Add Server.</li><li id="address">Ask the AAN SMP team for the server address, then enter it and save.</li><li>Select AAN SMP and join.</li></ol><p>Meet other players on <a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a></p>
+<button id="copy" hidden>Copy address</button> <button id="close">Close</button></dialog>
+<script>
+const serverAddress = "aansmps5.apect.host";
+const modal=document.querySelector("dialog"), copy=document.querySelector("#copy");
+document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>modal.showModal());
+document.querySelector("#close").onclick=()=>modal.close();
+if(serverAddress){
+  const line=document.querySelector("#address");
+  line.textContent="Enter this address and save. ";
+  line.appendChild(document.createElement("code")).textContent=serverAddress;
+  copy.hidden=false;
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(serverAddress);copy.textContent="Copied!"}
+    catch{copy.textContent="Select the address above"}
+  };
+}
+// Draw a block landscape at low resolution for crisp pixel edges.
+const canvas=document.querySelector("canvas"), ctx=canvas.getContext("2d");
+function landscape(){
+  const w=canvas.width=Math.round(canvas.clientWidth/4),h=canvas.height=Math.round(canvas.clientHeight/4);
+  let seed=337;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  function rect(x,y,a,b,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
+  const sky=ctx.createLinearGradient(0,0,0,h);
+  ["#25214f","#674590","#db7189","#ffaf68","#6f4879","#211933"].forEach((c,i)=>sky.addColorStop(i/5,c));
+  rect(0,0,w,h,sky);
+  for(let i=0;i<90;i++)rect(rand()*w,rand()*h*.36,1,1,"#fff5cd99");
+  for(let i=0;i<28;i++)rect(rand()*w,rand()*h*.53,5+rand()*32,1+rand()*3,"#ffd5c125");
+  const sun=w*.78;
+  for(let r=22;r>4;r-=3)rect(sun-r,h*.48-r,r*2,r*2,"#ffce7b25");
+  rect(sun-6,h*.48-6,12,12,"#fff2b2");
+  for(let i=0;i<230;i++)rect(sun+(rand()-.5)*w*.32,h*(.65+rand()*.35),rand()*10,1,"#ffd69555");
+  ["#99608a","#624577","#382c58"].forEach((c,j)=>{
+    for(let x=0;x<w;x+=3){
+      const y=h*(.57+j*.095+.1*Math.sin(x/19+j*3)+.04*Math.cos(x/6)+rand()*.028);
+      rect(x,y,3,Math.max(0,h*(.68+j*.05)-y),c);
+    }
+  });
+  for(const side of [1,-1]){
+    ctx.save();
+    if(side<0){ctx.translate(w,0);ctx.scale(-1,1)}
+    for(let x=0;x<w*.44;x+=5){
+      const y=Math.floor(h*(.51+x/w+rand()*.05+(side<0?.08:0))/4)*4;
+      rect(x,y,5,h,"#211d39");
+      rect(x,y,5,3,"#786086");
+      for(let i=0;i<8;i++)rect(x+rand()*4,y+3+rand()*20,1,2,"#433153");
+      if(rand()<.53 && x<w*.29){
+        const size=Math.round((.6+rand())*h/25);
+        rect(x,y-size*5,2,size*5,"#21182e");
+        for(let k=1;k<=5;k++){
+          const half=Math.ceil(k*size*.28);
+          rect(x-half,y-size*(6-k),half*2+2,size,"#282242");
+          rect(x+half,y-size*(6-k),2,size,"#473452");
+        }
+      }
+    }
+    ctx.restore();
+  }
+}
+new ResizeObserver(landscape).observe(canvas);
+</script>
+</body>
+</html>
