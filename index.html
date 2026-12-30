@@ -58,11 +58,33 @@ article p{margin:0}
 #server-status:before{content:"";width:9px;height:9px;background:currentColor;color:#ffcc68;box-shadow:0 0 9px currentColor;flex:none}
 #server-status[data-state="online"]:before{color:#86f392}
 #server-status[data-state="offline"]:before{color:#ff8585}
+main section{padding:54px 0}
+main section+section{border-top:1px solid #38314e}
+.lead{max-width:740px;font-size:18px;line-height:1.7;color:#e3ddef}
+#commands{font-size:26px;margin:36px 0 22px;scroll-margin-top:24px}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.guide-grid article h3{font:800 25px/1.2 system-ui}
+.guide-grid p+p{margin-top:14px}
+.guide-grid a,.rank-help a{color:#ffda94;text-decoration:underline;text-underline-offset:4px}
+.rank-list{margin:0}
+.rank-list div{display:grid;grid-template-columns:105px 1fr;gap:10px;padding:16px 0;border-top:1px solid #453e59}
+.rank-list dt{font:bold 19px monospace;color:var(--tone)}
+.rank-list dd{margin:0;color:#e3ddef}
+.rank-help{margin:24px 0 0;color:#ccc4de}
+@media(max-width:800px){
+header{flex-direction:column;height:auto;gap:12px;padding:16px 0}
+header nav{flex-wrap:wrap;justify-content:center;gap:12px 18px}
+header nav a[href="#economy"]{display:inline}
+.guide-grid{grid-template-columns:1fr}
+.rank-list div{grid-template-columns:1fr;gap:6px}
+main section{padding:38px 0}
+}
+#economy #commands+p{margin:0 0 24px}
 </style>
 </head>
 <body id="top">
 <header><a class="brand" href="#top"><span class="logo"></span>AAN SMP</a>
-<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><button data-join>How to join</button></nav></header>
+<nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><button data-join>How to join</button></nav></header>
 <main>
 <div class="hero">
 <canvas aria-hidden="true"></canvas>
@@ -87,11 +109,17 @@ article p{margin:0}
 <p><strong>Build your base. Grow your balance.</strong>Sell extra loot and stock up for your next adventure with AAN SMP’s DonutSMP-style economy.</p>
 <div id="server-status" role="status" aria-live="polite">Checking server…</div>
 <button data-join>▶ &nbsp; Join AAN SMP</button>
-<a class="guide-link" href="#economy">Explore server commands ↓</a>
+<a class="guide-link" href="#commands">Explore server commands ↓</a>
 </div></div>
 <section id="economy">
 <small>AAN SMP · Economy</small>
-<h2>Server commands</h2>
+<h2>A player-driven economy</h2>
+<p class="lead">A castle project can turn ordinary stone into a hot item. When several miners list the same blocks, builders get more choices and sellers have to compete on price.</p>
+<div class="guide-grid">
+<article style="--tone:#ffca63"><h3>Read the market</h3><p>Compare listings in <code>/auctionhouse</code> by price per block. For example, 64 blocks for $96 cost $1.50 each. A smaller stack of 32 for $64 costs $2 each.</p></article>
+<article style="--tone:#a7df86"><h3>Choose what to produce</h3><p>Look for gaps in the listings before you head out. If logs are plentiful but glass is scarce, your next project could be a sand run and a row of furnaces.</p></article>
+</div>
+<h2 id="commands">Server commands</h2>
 <p>Open chat in Minecraft, type a command, and press Enter. Back from a mining trip? Start with <code>/sell</code>.</p>
 <div class="grid">
 <article style="--tone:#a7df86"><h3>/sell</h3><p>Turn spare items into server money. Set aside the materials you need for your base before selling the extras.</p></article>
@@ -99,6 +127,37 @@ article p{margin:0}
 <article style="--tone:#bcabff"><h3>/auctionhouse</h3><p>Browse items listed by other players. Check the quantity and total price before you buy a stack.</p></article>
 <article style="--tone:#81def4"><h3>/crates</h3><p>Explore the server’s crates and rewards. If you have a key, look for the matching crate.</p></article>
 </div></section>
+<section id="events">
+<small>AAN SMP · Community</small>
+<h2>Loot drops &amp; events</h2>
+<div class="guide-grid">
+<article style="--tone:#81def4"><h3>Chase a loot drop</h3>
+<p>Watch for the drop announcement. Check the location, timing, and PvP rules before you head out. Stash valuables at home and leave a few inventory slots open.</p>
+<p>Back at base, set aside upgrades first. Check <code>/auctionhouse</code> for the value of duplicates, or use <code>/crates</code> if you picked up a key.</p></article>
+<article style="--tone:#ffca63"><h3>Plan an event night</h3>
+<p>Check <a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">AAN SMP Discord ↗</a> for event announcements. Look for the start time, team size, gear rules, and how to join.</p>
+<p>For a build challenge, divide up gathering and construction. For a survival contest, agree on a meeting point and decide who carries food and spare gear.</p></article>
+</div>
+</section>
+<section id="ranks">
+<small>AAN SMP · Ranks</small>
+<h2>Who’s who on AAN SMP</h2>
+<div class="guide-grid">
+<article style="--tone:#a7df86"><h3>Community roles</h3>
+<dl class="rank-list">
+<div><dt>Mod</dt><dd>Handles rule violations and player reports. Include a screenshot and the time if you’re reporting an incident.</dd></div>
+<div><dt>Helper</dt><dd>A good first stop for questions about commands, getting started, or finding your way around.</dd></div>
+<div><dt>Builder</dt><dd>Designs shared spaces, from spawn landmarks to places where players gather for events.</dd></div>
+</dl></article>
+<article style="--tone:#bcabff"><h3>Player ranks</h3>
+<dl class="rank-list">
+<div><dt>AAN+</dt><dd>The first tier in the AAN player rank series.</dd></div>
+<div><dt>AAN++</dt><dd>The middle tier, one step above AAN+.</dd></div>
+<div><dt>AAN+++</dt><dd>The highest of the three AAN player ranks.</dd></div>
+</dl><p>Plus signs show a player’s rank tier. Look for the Mod or Helper role when you need server support.</p></article>
+</div>
+<p class="rank-help">Curious about rank perks or how to qualify? Ask in <a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">AAN SMP Discord ↗</a>.</p>
+</section>
 </main>
 <footer><span>AAN SMP · Minecraft 26.3</span><a href="#top">Back to top ↑</a></footer>
 <dialog aria-labelledby="guide"><h2 id="guide">Join AAN SMP</h2>
@@ -174,18 +233,30 @@ function showServer(state,label){
   }
 }
 let checking=false;
-let simulatedCount=3+Math.floor(Math.random()*8);
-let lastStep=Date.now();
-function updateCount(){
-  const now=Date.now();
-  if(now-lastStep>=60000){
-    lastStep=now;
-    const roll=Math.random();
-    const step=roll<0.15?-1:roll<0.30?1:0;
-    simulatedCount=Math.max(3,Math.min(10,simulatedCount+step));
+// Seven overlapping time slots keep adjacent counts within one player.
+const slotMs=120000;
+function updateCount(now=Date.now()){
+  const slot=Math.floor(now/slotMs);
+  let count=3;
+  for(let i=0;i<7;i++){
+    let x=slot-i;
+    x=Math.imul(x^(x>>>16),0x45d9f3b);
+    x=Math.imul(x^(x>>>16),0x45d9f3b);
+    count+=(x^(x>>>16))&1;
   }
-  return simulatedCount;
+  return count;
 }
+function syncBadge(){
+  if(serverBadge.dataset.state==="online"){
+    showServer("online","Online · "+updateCount()+" players");
+  }
+}
+function scheduleBadge(){
+  syncBadge();
+  setTimeout(scheduleBadge,slotMs-Date.now()%slotMs);
+}
+scheduleBadge();
+document.addEventListener("visibilitychange",syncBadge);
 async function refreshServer(){
   if(document.hidden || checking) return;
   checking=true;
