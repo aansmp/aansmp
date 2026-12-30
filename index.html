@@ -185,6 +185,18 @@ html{scroll-padding-top:calc(var(--nav-height,84px) + 10px)}
   }
 }
 @media(max-width:860px){.rift-nav header{padding-block:9px;gap:6px}}
+.rift-nav nav a[href^="#"]{position:relative}
+.rift-nav nav a[href^="#"]::after{
+  content:"";position:absolute;inset:auto 0 -4px;height:3px;border-radius:4px;
+  background:linear-gradient(90deg,#a24aff,#efaaff,#a24aff);
+  box-shadow:0 0 5px #d175ff,0 0 13px #aa33ff;
+  pointer-events:none;opacity:0;transform:scaleX(.25);
+}
+.rift-nav nav a[aria-current="location"]{color:#f6eaff;text-shadow:0 0 10px #b66aff}
+.rift-nav nav a[aria-current="location"]::after{opacity:1;transform:scaleX(1)}
+@media(prefers-reduced-motion:no-preference){
+  .rift-nav nav a[href^="#"]::after{transition:opacity .16s,transform .23s ease-out}
+}
 </style>
 </head>
 <body id="top">
@@ -548,6 +560,37 @@ function measureNav(){
 }
 measureNav();
 new ResizeObserver(measureNav).observe(navBar);
+// Track the section at the reading line below the sticky bar.
+(()=>{
+  const items=Array.from(navBar.querySelectorAll('nav a[href^="#"]'),link=>({
+    link,section:document.getElementById(link.hash.slice(1))
+  })).filter(item=>item.section);
+  let active=null,pending=false;
+  function update(){
+    pending=false;
+    const height=navBar.offsetHeight;
+    const line=height+Math.max(18,(innerHeight-height)*.22);
+    const bottom=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    let current=null;
+    for(const item of items){
+      if(bottom||item.section.getBoundingClientRect().top<=line)current=item.link;
+    }
+    if(current===active)return;
+    active?.removeAttribute("aria-current");
+    current?.setAttribute("aria-current","location");
+    active=current;
+  }
+  function schedule(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(update);
+  }
+  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("resize",schedule);
+  window.addEventListener("pageshow",schedule);
+  new ResizeObserver(schedule).observe(document.body);
+  update();
+})();
 </script>
 </body>
 </html>
