@@ -310,6 +310,9 @@ nav .discord-icon{width:1.35em;height:1.35em;flex:none}
 </style>
 <style>
 .sky-handle{fill:transparent;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:all;touch-action:none;cursor:grab;user-select:none}
+/* Keep floating objects above the portal canvas and below the cover controls. */
+.hero .sky-drift{z-index:1}
+.hero>div{z-index:2}
 .sky-move{transform:translate(0px,0px);transition:transform 2.4s cubic-bezier(.32,0,.16,1)}
 .sky-drift .held{animation-play-state:paused}
 .held .sky-move{transition:none}
