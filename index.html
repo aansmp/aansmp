@@ -119,13 +119,20 @@ h2{color:#faf5ff}
 .strike-policy strong{color:#ffa9de}
 dialog{box-shadow:0 0 60px #9a39ff44}
 @media(max-width:800px){header{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}nav{font-size:13px;justify-content:center}nav a:first-child{padding:6px 10px}.brand svg{width:34px}.hero{min-height:590px;background-size:auto 100%}h1{width:90vw}.hero p{font-size:17px}}
+#rift-effects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;mix-blend-mode:screen}
+body{isolation:isolate}
+#night-sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.hero{background-color:#080510}
+article{background:linear-gradient(125deg,#211239eb,#100b20eb)}
+@media(prefers-reduced-motion:reduce){#night-sky{display:none}}
 </style>
 </head>
 <body id="top">
+<canvas id="night-sky" aria-hidden="true"></canvas>
 <header><a class="brand" aria-label="AAN SMP home" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44"><path fill="white" d="M1 43 24 1 47 43 24 18Z"/><path fill="#bb60ff" d="M11 43 24 27 37 43 24 37Z"/></svg></a>
 <nav><a href="https://discord.gg/42p9Jnmk8" target="_blank" rel="noopener noreferrer">Discord ↗</a><a href="#economy">Economy</a><a href="#events">Events</a><a href="#ranks">Ranks</a><a href="#rules">Rules</a><a href="#owner">Owner</a></nav></header>
 <main>
-<div class="hero"><div>
+<div class="hero"><canvas id="rift-effects" aria-hidden="true"></canvas><div>
 <h1 aria-label="AAN SMP"><svg viewBox="0 0 740 105" aria-hidden="true" fill="url(#silver)" fill-rule="evenodd">
 <defs><linearGradient id="silver" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".48" stop-color="#fffaff"/><stop offset=".52" stop-color="#dec4ff"/><stop offset="1" stop-color="#aa62ee"/></linearGradient>
 <path id="peak" d="M0 100 65 5H90L140 90H103L94 74H53L66 55H84L76 37L33 94Z"/></defs>
@@ -296,6 +303,165 @@ async function refreshServer(){
 refreshServer();
 setInterval(refreshServer,60000);
 document.addEventListener("visibilitychange",refreshServer);
+// Flowing light curtains shared by the portal sky and the rest of the page.
+function aurora(c,w,h,t,hero){
+  c.save();
+  c.globalCompositeOperation="lighter";
+  c.scale(w,h);
+  for(let i=0;i<5;i++){
+    const phase=t*(.13+i*.022)+i*2.4;
+    const x=.5+.47*Math.sin(phase);
+    const y=.5+.36*Math.cos(phase*.87+i);
+    c.save();
+    c.translate(x,y);
+    c.rotate(.45*Math.sin(phase)-.45);
+    c.scale(.64,.13+.08*Math.sin(phase*.8)**2);
+    const glow=c.createRadialGradient(0,0,0,0,0,1);
+    glow.addColorStop(0,["#7431ff","#d435ff","#493bfa","#9927fc","#5948ff"][i]);
+    glow.addColorStop(1,"transparent");
+    c.globalAlpha=(hero ? .14 : .19)*(.8+.2*Math.cos(phase));
+    c.fillStyle=glow;
+    c.fillRect(-1,-1,2,2);
+    c.restore();
+  }
+  c.restore();
+}
+(()=>{
+  const sky=document.getElementById("night-sky");
+  const c=sky.getContext("2d");
+  if(!c)return;
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  let w,h,points=[],frame=0,last=0;
+  function size(){
+    w=sky.clientWidth;h=sky.clientHeight;
+    const scale=Math.min(devicePixelRatio||1,1.4,Math.sqrt(1800000/(w*h||1)));
+    sky.width=Math.round(w*scale);sky.height=Math.round(h*scale);
+    c.setTransform(scale,0,0,scale,0,0);
+    points=Array.from({length:Math.min(200,Math.ceil(w*h/6800))},()=>({
+      x:Math.random(),y:Math.random(),z:.2+.8*Math.random(),phase:Math.random()*6.28
+    }));
+  }
+  function draw(now){
+    frame=requestAnimationFrame(draw);
+    if(now-last<40||!w||!h)return;
+    last=now;
+    const t=now*.001;
+    c.clearRect(0,0,w,h);
+    aurora(c,w,h,t,false);
+    c.save();
+    for(const p of points){
+      const x=p.x*w+Math.sin(t*.4+p.phase)*24;
+      const y=h-((p.y*h+(t*22+scrollY*.13)*p.z)%h);
+      const r=p.z*2.6;
+      c.globalAlpha=(.4+.27*Math.sin(t*1.6+p.phase))*p.z;
+      c.fillStyle="#ddacff";
+      c.fillRect(x,y,r,r);
+      if(p.z>.8){
+        c.fillStyle="#974aff35";
+        c.beginPath();c.arc(x,y,r*3,0,Math.PI*2);c.fill();
+      }
+    }
+    c.restore();
+  }
+  function start(){
+    cancelAnimationFrame(frame);
+    if(document.hidden||motion.matches)return;
+    size();frame=requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize",start);
+  motion.addEventListener("change",start);
+  document.addEventListener("visibilitychange",start);
+  start();
+})();
+// Ender Rift: align the light vortex with the centered, top-aligned cover artwork.
+(()=>{
+  const canvas=document.getElementById("rift-effects");
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let w,h,cx,cy,r,stars=[],visible=true,frame=0,last=0;
+  const tau=Math.PI*2;
+  function resize(){
+    w=canvas.clientWidth;
+    h=canvas.clientHeight;
+    const scale=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2400000/(w*h||1)));
+    canvas.width=Math.round(w*scale);
+    canvas.height=Math.round(h*scale);
+    ctx.setTransform(scale,0,0,scale,0,0);
+    const artHeight=w<=800?h:Math.max(h,w/2.4);
+    cx=w/2;
+    cy=artHeight*.385;
+    r=artHeight*.157;
+    stars=Array.from({length:Math.min(140,Math.ceil(w*h/9500))},()=>({
+      x:Math.random()*w,y:Math.random()*h,phase:Math.random()*tau,
+      speed:8+Math.random()*24,size:1+Math.random()*2.6
+    }));
+  }
+  function paint(now){
+    frame=requestAnimationFrame(paint);
+    if(!w||!h||now-last<32)return;
+    last=now;
+    const t=now/1000;
+    ctx.clearRect(0,0,w,h);
+    ctx.globalCompositeOperation="lighter";
+    ctx.save();
+    aurora(ctx,w,h,t,true);
+    ctx.translate(cx,cy);
+    const pulse=.5+.5*Math.sin(t*1.6);
+    const light=ctx.createRadialGradient(0,0,0,0,0,r*(.86+.14*pulse));
+    light.addColorStop(0,"#ffeaffaa");
+    light.addColorStop(.32,"#b129ff55");
+    light.addColorStop(1,"#7300fc00");
+    ctx.fillStyle=light;
+    ctx.fillRect(-r,-r,r*2,r*2);
+    ctx.lineCap="round";
+    for(let arm=0;arm<5;arm++){
+      ctx.beginPath();
+      for(let i=0;i<=48;i++){
+        const u=i/48;
+        const a=t*.64+arm*tau/5-u*3.6;
+        const radius=r*(.04+.88*u)*(.93+.07*Math.sin(t*2+arm));
+        ctx.lineTo(Math.cos(a)*radius,Math.sin(a)*radius);
+      }
+      ctx.lineWidth=r*.065;
+      ctx.strokeStyle="rgba(138,35,255,.12)";
+      ctx.stroke();
+      ctx.lineWidth=r*.012;
+      ctx.strokeStyle="rgba(255,159,255,.35)";
+      ctx.stroke();
+    }
+    ctx.restore();
+    for(const p of stars){
+      const y=h-((p.y+t*p.speed)%h);
+      const x=p.x+Math.sin(t*.55+p.phase)*17;
+      const s=p.size;
+      ctx.globalAlpha=(.58+.35*Math.sin(p.phase+t*1.7))*Math.min(1,y/60,(h-y)/60);
+      ctx.fillStyle="#8215eb22";
+      ctx.beginPath();
+      ctx.arc(x,y,s*2.4,0,tau);
+      ctx.fill();
+      ctx.fillStyle="#cd74ff";
+      ctx.fillRect(x-s/2,y-s/2,s,s);
+      if(s>3){
+        ctx.fillStyle="#fbd2ff";
+        ctx.fillRect(x-.5,y-s,1,2*s);
+        ctx.fillRect(x-s,y-.5,2*s,1);
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+  function sync(){
+    cancelAnimationFrame(frame);
+    ctx.clearRect(0,0,w,h);
+    if(visible&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(paint);
+  }
+  resize();
+  new ResizeObserver(resize).observe(canvas.parentElement);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
+  reduced.addEventListener("change",sync);
+  document.addEventListener("visibilitychange",sync);
+  sync();
+})();
 </script>
 </body>
 </html>
