@@ -584,13 +584,28 @@ function aurora(c,w,h,t,hero){
   const src=getComputedStyle(canvas.parentElement,"::after").backgroundImage;
   if(src.startsWith("url("))art.src=src.slice(4,-1).replace(/^["']|["']$/g,"");
   
-  const aperture=new Path2D("M-36 161 L36 161 L115 226 L127 280 L144 502 L-144 502 L-127 280 L-115 226 Z");
+  // Feather inward only, leaving the original luminous rim and stone untouched.
   const mask=document.createElement("canvas");
   mask.width=300;mask.height=350;
   const mc=mask.getContext("2d");
-  mc.translate(150,-156);
-  mc.filter="blur(5px)";
-  mc.fill(aperture);
+  const rim=[[-36,161],[36,161],[115,226],[127,280],[144,502],[-144,502],[-127,280],[-115,226]];
+  const edges=rim.map(([x,y],i)=>{
+    const [x2,y2]=rim[(i+1)%rim.length];
+    const length=Math.hypot(x2-x,y2-y);
+    return {x,y,nx:(y-y2)/length,ny:(x2-x)/length};
+  });
+  const pixels=mc.createImageData(300,350);
+  for(let row=0;row<350;row++){
+    for(let col=0;col<300;col++){
+      let distance=Infinity;
+      for(const e of edges){
+        distance=Math.min(distance,(col-149.5-e.x)*e.nx+(row+156.5-e.y)*e.ny);
+      }
+      const u=Math.max(0,Math.min(1,(distance-5)/38));
+      pixels.data[4*(row*300+col)+3]=Math.round(255*u*u*(3-2*u));
+    }
+  }
+  mc.putImageData(pixels,0,0);
   gate.width=300;gate.height=350;
   function drawGate(t){
     if(!surface||!art.naturalWidth)return;
@@ -643,15 +658,20 @@ function aurora(c,w,h,t,hero){
       speed:8+Math.random()*24,size:1+Math.random()*2.6
     }));
   }
+  let vortexTime=0,previousFrame=null;
   function paint(now){
     frame=requestAnimationFrame(paint);
-    if(!w||!h||now-last<32)return;
+    if(!w||!h)return;
+    // Advance the vortex independently, avoiding jumps after a delayed frame.
+    if(previousFrame!==null)vortexTime+=Math.min(now-previousFrame,40)*0.0008;
+    previousFrame=now;
+    drawGate(vortexTime);
+    if(now-last<32)return;
     last=now;
     const t=now/1000;
     ctx.clearRect(0,0,w,h);
     ctx.globalCompositeOperation="lighter";
     ctx.save();
-    drawGate(t);
     aurora(ctx,w,h,t,true);
     ctx.translate(cx,cy);
     const pulse=.5+.5*Math.sin(t*1.6);
@@ -683,7 +703,8 @@ function aurora(c,w,h,t,hero){
   }
   function sync(){
     cancelAnimationFrame(frame);
-    if(surface)surface.clearRect(0,0,300,350);
+    previousFrame=null;
+    if(surface&&reduced.matches)surface.clearRect(0,0,300,350);
     ctx.clearRect(0,0,w,h);
     if(visible&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(paint);
   }
