@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AAN SMP | Minecraft 26.3 Survival & Trading</title>
+<title>AAN SMP | Minecraft 26.3 Survival & Economy</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23382337%22%20d%3D%22M0%200h16v16H0z%22%2F%3E%3Cpath%20fill%3D%22%23b56a42%22%20d%3D%22M1%201h14v14H1z%22%2F%3E%3Cpath%20fill%3D%22%23804533%22%20d%3D%22M12%205h3v10H1v-2h11zM3%208h2v2H3zM8%2010h3v2H8z%22%2F%3E%3Cpath%20fill%3D%22%23eb9d60%22%20d%3D%22M2%2011h2v2H2zM8%207h2v2H8z%22%2F%3E%3Cpath%20fill%3D%22%2355952e%22%20d%3D%22M1%201h14v5h-2v2h-2V5H7v2H5V5H1z%22%2F%3E%3Cpath%20fill%3D%22%23a7e956%22%20d%3D%22M1%201h14v2h-3v1H9V3H4v1H1z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
@@ -28,7 +28,7 @@ svg{display:block;width:100%}
 .hero button{padding:16px 34px;font-size:18px}
 section{padding:64px 0 85px}
 h2{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.1;margin:12px 0 36px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 article,dialog{background:#201e35;padding:28px;border:2px solid #38314e;color:inherit}
 article{border-top:4px solid var(--tone)}
 article b{font:900 20px monospace;color:var(--tone)}
@@ -49,8 +49,11 @@ h1:before,h1:after{content:"";position:absolute;width:3%;aspect-ratio:1;backgrou
 h1:before{left:-3%;top:-14%}
 h1:after{right:-2%;top:-9%;width:4%}
 .hero strong{display:block;color:#fff0ae;font-size:1.22em}
-.trade-example{margin-top:26px;padding:clamp(18px,4vw,40px);background:linear-gradient(115deg,#2e2246,#1a1930);border:2px solid #504163}
-.trade-example h3{margin:8px 0;line-height:1.25}
+.hero .guide-link{display:block;width:fit-content;margin:26px auto 0;color:#fff4da;font-weight:700;text-shadow:0 2px 4px #160b25}
+.guide-link:hover{text-decoration:underline}
+#economy>p{margin:-18px 0 30px;color:#cdc6dd}
+article h3{color:var(--tone);font:900 clamp(22px,4vw,32px) monospace;margin:0 0 12px;overflow-wrap:anywhere}
+article p{margin:0}
 </style>
 </head>
 <body id="top">
@@ -77,22 +80,19 @@ h1:after{right:-2%;top:-9%;width:4%}
 <path d="M27 7V0H29V1H30V2H31V1H32V0H34V7H32V3H31V5H30V3H29V7Z"/>
 <path d="M35 7V0H39V5H37V7ZM37 2V3H38V2Z"/>
 </g></svg></h1>
-<p><strong>What’s your first stack worth?</strong>Turn a chest of spare blocks into your next big build in a DonutSMP-style economy.</p>
+<p><strong>Build your base. Grow your balance.</strong>Sell extra loot and stock up for your next adventure with AAN SMP’s DonutSMP-style economy.</p>
 <button data-join>▶ &nbsp; Join AAN SMP</button>
+<a class="guide-link" href="#economy">Explore server commands ↓</a>
 </div></div>
 <section id="economy">
-<small>How the economy works</small>
-<h2>From dirt to diamonds</h2>
+<small>AAN SMP · Economy</small>
+<h2>Server commands</h2>
+<p>Open chat in Minecraft, type a command, and press Enter. Back from a mining trip? Start with <code>/sell</code>.</p>
 <div class="grid">
-<article style="--tone:#a7df86"><b>01 / Gather</b><h3>Stock your chest</h3><p>Start with oak logs. Set aside enough for tools and shelter, then collect 64 more for your first sale.</p></article>
-<article style="--tone:#ffca63"><b>02 / Trade</b><h3>Find a buyer</h3><p>Ask who’s building with oak. Offer a full stack to a village builder or split it between two smaller orders.</p></article>
-<article style="--tone:#bcabff"><b>03 / Grow</b><h3>Put profits to work</h3><p>Buy a better axe for faster harvests, or save for the glass you need to finish your treehouse.</p></article>
-</div>
-<div class="trade-example">
-<small>Oak log sales · Example prices</small>
-<h3>One stack, two ways to sell</h3>
-<p>A builder offers <strong>$120</strong> for all 64 oak logs. Two neighbors offer $65 each for 32 logs, bringing the total to <strong>$130</strong>.</p>
-<p>Splitting the stack earns you <strong style="color:#a7df86">$10 more</strong>. Selling it all at once saves you a trip.</p>
+<article style="--tone:#a7df86"><h3>/sell</h3><p>Turn spare items into server money. Set aside the materials you need for your base before selling the extras.</p></article>
+<article style="--tone:#ffca63"><h3>/shop</h3><p>Browse the server shop and check prices. Spend your balance on supplies for your next build or expedition.</p></article>
+<article style="--tone:#bcabff"><h3>/auctionhouse</h3><p>Browse items listed by other players. Check the quantity and total price before you buy a stack.</p></article>
+<article style="--tone:#81def4"><h3>/crates</h3><p>Explore the server’s crates and rewards. If you have a key, look for the matching crate.</p></article>
 </div></section>
 </main>
 <footer><span>AAN SMP · Minecraft 26.3</span><a href="#top">Back to top ↑</a></footer>
