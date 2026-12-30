@@ -167,7 +167,7 @@ article p,.rank-list dd,.rules-list li{line-height:1.7;color:#d6cee6}
  .hero button{animation-delay:270ms}
  .hero .guide-link{animation-delay:320ms}
  button,nav a,article{transition:background-color .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
- article:hover{border-color:#b782ef85}
+
  dialog[open]{animation:rift-entry .24s ease-out}
 }
 html{scroll-padding-top:calc(var(--nav-height,84px) + 10px)}
@@ -199,6 +199,15 @@ html{scroll-padding-top:calc(var(--nav-height,84px) + 10px)}
   .rift-nav nav[data-glide]::after{
     transition:transform 340ms cubic-bezier(.22,.8,.25,1),width 340ms cubic-bezier(.22,.8,.25,1);
   }
+}
+@media (hover:hover) and (pointer:fine){
+  article:hover{
+    border-color:#bb80ff;
+    box-shadow:0 8px 26px #710cff35,0 0 16px #ae56ff38,inset 0 0 18px #b36bff0d;
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  article:hover{transform:translateY(-4px)}
 }
 </style>
 </head>
