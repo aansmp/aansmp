@@ -308,6 +308,14 @@ nav .discord-icon{width:1.35em;height:1.35em;flex:none}
  .sky-drift .distant{animation-duration:23s;animation-delay:-11s}
 }
 </style>
+<style>
+.sky-handle{fill:transparent;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:all;touch-action:none;cursor:grab;user-select:none}
+.sky-move{transform:translate(0px,0px);transition:transform 2.4s cubic-bezier(.32,0,.16,1)}
+.sky-drift .held{animation-play-state:paused}
+.held .sky-move{transition:none}
+.held .sky-handle{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){.sky-move{transition:none}}
+</style>
 </head>
 <body id="top">
 <canvas id="night-sky" aria-hidden="true"></canvas>
@@ -342,64 +350,10 @@ nav .discord-icon{width:1.35em;height:1.35em;flex:none}
 <g transform="translate(1740 10) rotate(16)"><use class="meteor distant" href="#streak"/></g>
 <g transform="translate(972 95) scale(1.5)"><use href="#sky-flare" class="beacon" style="animation-delay:-1s"/></g><g transform="translate(745 136) scale(1.15)"><use href="#sky-flare" class="beacon" style="animation-delay:-2s"/></g><g transform="translate(1195 136) scale(1.15)"><use href="#sky-flare" class="beacon" style="animation-delay:-3s"/></g>
 </g>
-<style>
-.wyrm-far{display:none}
-.wyrm-near{transform:translate(430px,59px) rotate(0deg) scale(.85)}
-@media(prefers-reduced-motion:no-preference){
- .wyrm-near,.wyrm-far{display:inline;animation:sky-orbit 54s linear .8s infinite both}
- .wyrm-near{animation-name:sky-pass}
- .wing{animation:wingbeat 3.6s ease-in-out infinite}
- .wing.back{animation-delay:-.12s}
- .tail-tip{animation:tail-wave 5.4s ease-in-out infinite;transform-origin:-62px 6px}
-}
-@keyframes sky-pass{
- 0%,100%{transform:translate(430px,59px) rotate(0deg) scale(.85)}
- 5%{transform:translate(568px,148px) rotate(0deg) scale(.94)}
- 15%{transform:translate(972px,87px) rotate(-5deg) scale(1)}
- 25%{transform:translate(1376px,175px) rotate(0deg) scale(.94)}
- 35%{transform:translate(1652px,126px) rotate(-8deg) scale(.76)}
- 40%{transform:translate(1709px,104px) rotate(0deg) scale(0,.65)}
- 90%{transform:translate(235px,104px) rotate(0deg) scale(0,.65)}
- 95%{transform:translate(292px,111px) rotate(5deg) scale(.76)}
-}
-@keyframes sky-orbit{
- 0%,40%{transform:translate(1709px,104px) rotate(0deg) scale(0,.65)}
- 45%{transform:translate(1652px,76px) rotate(9deg) scale(-.56,.59)}
- 55%{transform:translate(1376px,44px) rotate(0deg) scale(-.46,.46)}
- 65%{transform:translate(972px,64px) rotate(0deg) scale(-.4,.4)}
- 75%{transform:translate(568px,48px) rotate(0deg) scale(-.46,.46)}
- 85%{transform:translate(292px,77px) rotate(-9deg) scale(-.56,.59)}
- 90%,100%{transform:translate(235px,104px) rotate(0deg) scale(0,.65)}
-}
-@keyframes wingbeat{
- 0%,65%,100%{transform:scaleY(.86)}
- 22%{transform:scaleY(-.61) skewX(18deg)}
- 49%{transform:scaleY(1)}
-}
-@keyframes tail-wave{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(17deg)}}
-</style>
-<defs>
- <g id="sail" stroke="#180e30" stroke-width="3" stroke-linejoin="bevel">
-  <path fill="#41215e" d="M0 0L-22 -52 -74 -66 -104 -44 -71 -43 -84 -23 -49 -31 -54 -12 -23 -20Z"/>
-  <path fill="none" d="M-71 -43L-22 -52 -49 -31M-22 -52L-23 -20"/>
-  <path fill="none" stroke="#ce92fc" stroke-width="2" d="M-103 -46L-74 -68 -21 -54 -5 -20"/>
- </g>
- <g id="sky-wyrm" fill="#130e26" stroke="#9565ca" stroke-width="1.5">
-  <g transform="scale(-.62 .86)" opacity=".86"><use class="wing back" href="#sail"/></g>
-  <path class="tail-tip" d="M-57 1H-84V-4H-103V-10H-121V-8H-108V0H-91V6H-75V10H-57Z"/>
-  <path d="M-65 1L-29 -7H8L33 -15H48V-5L19 7H-21L-65 11Z"/>
-  <path d="M-26 2L-40 17H-52V22H-34L-17 6M15 3L8 18H-3V14H3L5 4"/>
-  <path d="M36 -19L18 -30H32L46 -22H61V-17H76V-5H43Z"/>
-  <path fill="#613c8d" stroke="none" d="M37 -19H58V-16H42ZM44 -9H73V-6H47Z"/>
-  <path fill="#ffbcff" stroke="#cf48ff" stroke-width="2" d="M51 -15H60V-11H51Z"/>
-  <use class="wing" href="#sail"/>
- </g>
-</defs>
-<g class="wyrm-far" opacity=".68"><use href="#sky-wyrm"/></g>
 <g class="drift-west"><use href="#sky-sprites" clip-path="url(#west-isle)"/><g transform="translate(447 79) scale(1.3)"><use href="#sky-flare" class="beacon" style="animation-delay:-0s"/></g><g transform="translate(394 101) scale(0.82)"><use href="#sky-flare" class="beacon" style="animation-delay:-1.5s"/></g></g>
 <g class="drift-east"><use href="#sky-sprites" clip-path="url(#east-isle)"/><g transform="translate(1600 79) scale(1.28)"><use href="#sky-flare" class="beacon" style="animation-delay:-2.7s"/></g><g transform="translate(1650 103) scale(0.9)"><use href="#sky-flare" class="beacon" style="animation-delay:-1s"/></g></g>
 <g class="drift-ship"><use href="#sky-sprites" clip-path="url(#end-vessel)"/><g transform="translate(1398 51) scale(0.62)"><use href="#sky-flare" class="beacon" style="animation-delay:-3.6s"/></g><g transform="translate(1340 148) scale(0.7)"><use href="#sky-flare" class="beacon" style="animation-delay:-0.5s"/></g></g>
-<g class="wyrm-near"><use href="#sky-wyrm"/></g></svg><canvas id="rift-effects" aria-hidden="true"></canvas><div>
+</svg><canvas id="rift-effects" aria-hidden="true"></canvas><div>
 <h1 aria-label="AAN SMP"><svg viewBox="0 0 780 122" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="riftChrome" x1="0" y1="0" x2="0" y2="1">
@@ -966,6 +920,55 @@ new ResizeObserver(measureNav).observe(navBar);
   window.addEventListener("pageshow",schedule);
   new ResizeObserver(schedule).observe(document.body);
   update();
+})();
+</script>
+<script>
+(() => {
+  const sky = document.querySelector('.sky-drift');
+  const cover = sky.closest('.hero');
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
+  for (const group of sky.querySelectorAll('g[class^="drift-"]')) {
+    const sprite = group.querySelector('use');
+    const clip = sprite.getAttribute('clip-path').slice(5, -1);
+    const hit = document.getElementById(clip).firstElementChild.cloneNode(true);
+    hit.setAttribute('class', 'sky-handle');
+    const layer = document.createElementNS(sky.namespaceURI, 'g');
+    layer.setAttribute('class', 'sky-move');
+    layer.append(...group.childNodes, hit);
+    group.append(layer);
+    let drag;
+    hit.addEventListener('pointerdown', e => {
+      if (drag || e.button !== 0 || !e.isPrimary) return;
+      e.preventDefault();
+      hit.setPointerCapture(e.pointerId);
+      const rect = hit.getBoundingClientRect();
+      const frame = cover.getBoundingClientRect();
+      const scale = sky.getBoundingClientRect().width / 1944;
+      // Resume from the current position even midway through a return.
+      const pos = new DOMMatrix(getComputedStyle(layer).transform);
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, rect, frame, scale, pos};
+      group.classList.add('held');
+      layer.style.transform = pos.toString();
+    });
+    hit.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId) return;
+      const {rect, frame, scale, pos, x, y} = drag;
+      const dx = clamp(e.clientX-x, frame.left-rect.left, frame.right-rect.right);
+      const dy = clamp(e.clientY-y, frame.top-rect.top, Math.min(frame.bottom,frame.top+809*scale)-rect.bottom);
+      layer.style.transform = 'translate('+(pos.e+dx/scale)+'px,'+(pos.f+dy/scale)+'px)';
+    });
+    function release() {
+      if (!drag) return;
+      const {id} = drag;
+      drag = null;
+      if (hit.hasPointerCapture(id)) hit.releasePointerCapture(id);
+      group.classList.remove('held');
+      layer.style.removeProperty('transform');
+    }
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) hit.addEventListener(event,release);
+    window.addEventListener('blur',release);
+    window.addEventListener('resize',release);
+  }
 })();
 </script>
 </body>
