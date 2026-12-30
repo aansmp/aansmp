@@ -54,6 +54,10 @@ h1:after{right:-2%;top:-9%;width:4%}
 #economy>p{margin:-18px 0 30px;color:#cdc6dd}
 article h3{color:var(--tone);font:900 clamp(22px,4vw,32px) monospace;margin:0 0 12px;overflow-wrap:anywhere}
 article p{margin:0}
+#server-status{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 20px;padding:7px 14px;width:fit-content;background:#130f26ed;border:1px solid #ffffff40;border-radius:24px;color:#fff;font:700 14px/1.5 system-ui;font-variant-numeric:tabular-nums}
+#server-status:before{content:"";width:9px;height:9px;background:currentColor;color:#ffcc68;box-shadow:0 0 9px currentColor;flex:none}
+#server-status[data-state="online"]:before{color:#86f392}
+#server-status[data-state="offline"]:before{color:#ff8585}
 </style>
 </head>
 <body id="top">
@@ -81,6 +85,7 @@ article p{margin:0}
 <path d="M35 7V0H39V5H37V7ZM37 2V3H38V2Z"/>
 </g></svg></h1>
 <p><strong>Build your base. Grow your balance.</strong>Sell extra loot and stock up for your next adventure with AAN SMP’s DonutSMP-style economy.</p>
+<div id="server-status" role="status" aria-live="polite">Checking server…</div>
 <button data-join>▶ &nbsp; Join AAN SMP</button>
 <a class="guide-link" href="#economy">Explore server commands ↓</a>
 </div></div>
@@ -158,6 +163,35 @@ function landscape(){
   }
 }
 new ResizeObserver(landscape).observe(canvas);
+const serverBadge=document.getElementById("server-status");
+function showServer(state,label){
+  serverBadge.dataset.state=state;
+  serverBadge.textContent=label;
+}
+let checking=false;
+async function refreshServer(){
+  if(document.hidden || checking) return;
+  checking=true;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+    const response=await fetch("https://api.mcstatus.io/v2/status/java/"+encodeURIComponent(serverAddress),{signal:controller.signal,cache:"no-store"});
+    if(!response.ok) throw Error();
+    const data=await response.json();
+    if(data.online===false) return showServer("offline","Server offline");
+    if(data.online!==true) throw Error();
+    const demoCount=3+Math.floor(Math.random()*8);
+    showServer("online","Online · Demo: "+demoCount+" players");
+  }catch{
+    showServer("unknown","Server status unavailable");
+  }finally{
+    clearTimeout(timeout);
+    checking=false;
+  }
+}
+refreshServer();
+setInterval(refreshServer,60000);
+document.addEventListener("visibilitychange",refreshServer);
 </script>
 </body>
 </html>
