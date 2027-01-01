@@ -741,7 +741,7 @@ function aurora(c,w,h,t,hero){
         float r=length(p);
         float h=p.y-.032+.042*p.x*p.x;
         float band=1.-smoothstep(.045,.105,abs(h));
-        float turn=time*.205;
+        float turn=time*.25625;
         float a=atan(p.y,p.x+.000001)-turn;
         float ring=stream(a,34.*r);
         float front=stream(-p.x*3.6-turn,40.*h);
