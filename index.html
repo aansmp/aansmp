@@ -736,6 +736,27 @@ function aurora(c,w,h,t,hero){
       float stream(float a,float lane){
         return .56*sin(5.*a+lane)+.29*sin(9.*a-1.4*lane)+.15*sin(16.*a+2.*lane);
       }
+      // Preserve the lensing and lighting profile, but transport fine RGB
+      // detail along the orbit. Join the texture ends in material space.
+      const mat2 tilt=mat2(.985,-.173,.173,.985);
+      vec3 detail(float u,float lane,bool nearSide){
+        float angle=3.57+2.12*u;
+        vec2 axis=vec2(cos(angle),sin(angle));
+        float x=(u-.5)*.7;
+        vec2 coord=nearSide ? center+tilt*vec2(x,lane+.032-.042*x*x)
+                            : center+axis*lane;
+        vec2 stepUV=nearSide ? tilt*vec2(.028,-.084*x*.028)
+                             : vec2(-axis.y,axis.x)*.028;
+        vec3 middle=texture2D(art,coord).rgb;
+        vec3 local=.5*(texture2D(art,coord-stepUV).rgb+texture2D(art,coord+stepUV).rgb);
+        return middle-local;
+      }
+      vec3 travel(float phase,float lane,bool nearSide){
+        float u=fract(phase);
+        vec3 tex=detail(.2+.8*u,lane,nearSide);
+        if(u>.75)tex=mix(tex,detail(.8*u-.6,lane,nearSide),smoothstep(.75,1.,u));
+        return tex;
+      }
       void main(){
         vec2 p=mat2(.985,.173,-.173,.985)*(uv-center);
         float r=length(p);
@@ -751,15 +772,21 @@ function aurora(c,w,h,t,hero){
         vec2 strip=p+vec2(slide,.0045*front-.084*p.x*slide);
         vec2 q=mix(arc,strip,band);
         vec4 plasma=texture2D(art,center+mat2(.985,-.173,.173,.985)*q);
-        // Sample the original disk along closed orbits, including the
-        // near side, where clockwise motion projects from right to left.
-        float b=-p.x*3.6-turn;
-        vec2 orbit=vec2(cos(a),sin(a))*r;
-        vec2 nearOrbit=vec2(cos(b),sin(b))*(.28+h*.6);
-        float farLight=texture2D(art,center+orbit).b;
-        float nearLight=texture2D(art,center+nearOrbit).b;
-        float flow=mix(farLight,nearLight,band);
-        plasma.rgb*=.87+.31*flow+.17*mix(ring,front,band);
+        // One clockwise turn every 40 seconds. The projection reverses
+        // horizontal motion on the near side while keeping the disk tilted.
+        float spin=time/40.;
+        float azimuth=atan(q.y,q.x+.000001)/6.2831853;
+        float frontAngle=acos(clamp(q.x/.49,-1.,1.))/6.2831853;
+        vec3 farTex=travel(3.*(azimuth-spin),length(q),false);
+        vec3 nearTex=travel(4.*(spin-frontAngle),q.y-.032+.042*q.x*q.x,true);
+        vec3 moving=mix(farTex,nearTex,band);
+        float mask=smoothstep(.035,.36,plasma.b)*(1.-smoothstep(.395,.485,r));
+        vec2 tangent=mix(vec2(-q.y,q.x)/max(.001,length(q)),vec2(1.,-.084*q.x),band);
+        vec2 base=center+tilt*q;
+        vec2 d=tilt*tangent*.009;
+        vec3 profile=(texture2D(art,base-d).rgb+texture2D(art,base+d).rgb
+                    +texture2D(art,base-2.*d).rgb+texture2D(art,base+2.*d).rgb)*.25;
+        plasma.rgb=clamp(mix(plasma.rgb,profile,.65*mask)+.58*mask*moving,0.,plasma.a);
         gl_FragColor=plasma;
       }`);
     gl.linkProgram(program);
