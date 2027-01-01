@@ -731,48 +731,36 @@ function aurora(c,w,h,t,hero){
       uniform sampler2D art;
       uniform float time;
       const vec2 center=vec2(.496,.518);
-      // Unwrap the uninterrupted upper arc of the artwork into a seamless
-      // plasma strip. Crossfade only the join in material space.
+      // Traveling waves carry the texture clockwise. Integer harmonics keep
+      // the angular seam continuous, without resetting or blending frames.
       float stream(float a,float lane){
         return .56*sin(5.*a+lane)+.29*sin(9.*a-1.4*lane)+.15*sin(16.*a+2.*lane);
-      }
-      vec4 sampleArc(float u,float radius){
-        float angle=3.58+u*2.04;
-        return texture2D(art,center+radius*vec2(cos(angle),sin(angle)));
-      }
-      vec4 orbit(float angle,float radius){
-        float u=fract((angle-time*.25625)*.47746483);
-        vec4 color=sampleArc(.18+.82*u,radius);
-        if(u>.78)color=mix(color,sampleArc(.82*(u-1.)+.18,radius),smoothstep(.78,1.,u));
-        return color;
       }
       void main(){
         vec2 p=mat2(.985,.173,-.173,.985)*(uv-center);
         float r=length(p);
         float h=p.y-.032+.042*p.x*p.x;
-        float arc=atan(p.y,p.x+.000001);
-        // Distort the moving plasma, tapering the warp near the shadow.
+        float band=1.-smoothstep(.045,.105,abs(h));
         float turn=time*.25625;
+        float a=atan(p.y,p.x+.000001)-turn;
+        float ring=stream(a,34.*r);
+        float front=stream(-p.x*3.6-turn,40.*h);
         float envelope=smoothstep(.228,.29,r)*(1.-smoothstep(.395,.49,r));
-        r*=1.+.024*stream(arc-turn,34.*r)*envelope;
-        vec4 ring=orbit(arc,r);
-        float upper=1.-smoothstep(-.08,.12,p.y);
-        ring*=mix(1.-smoothstep(.236,.259,r),1.,upper);
-        ring*=1.-smoothstep(.315,.42,r);
-        ring.rgb*=mix(.78,1.12,upper);
-        float ripple=stream(-p.x*3.6-turn,40.*h);
-        float slide=.005*ripple*(1.-smoothstep(.34,.48,abs(p.x)));
-        float x=(p.x+slide)/.48;
-        h+=.0045*ripple;
-        float depth=sqrt(max(0.,1.-x*x));
-        float front=acos(clamp(x,-1.,1.));
-        float lane=h/(.35+.65*depth);
-        vec4 disk=orbit(front+lane*3.,.237+abs(lane)*1.32);
-        disk.rgb*=1.18-.27*x;
-        disk*=1.-smoothstep(.81,1.,abs(x));
-        disk*=1.-smoothstep(.039,.109,abs(lane));
-        vec4 result=disk+ring*(1.-disk.a);
-        gl_FragColor=vec4(min(result.rgb,vec3(result.a)),result.a);
+        vec2 arc=p*(1.+.024*ring*envelope);
+        float slide=.005*front*(1.-smoothstep(.34,.48,abs(p.x)));
+        vec2 strip=p+vec2(slide,.0045*front-.084*p.x*slide);
+        vec2 q=mix(arc,strip,band);
+        vec4 plasma=texture2D(art,center+mat2(.985,-.173,.173,.985)*q);
+        // Sample the original disk along closed orbits, including the
+        // near side, where clockwise motion projects from right to left.
+        float b=-p.x*3.6-turn;
+        vec2 orbit=vec2(cos(a),sin(a))*r;
+        vec2 nearOrbit=vec2(cos(b),sin(b))*(.28+h*.6);
+        float farLight=texture2D(art,center+orbit).b;
+        float nearLight=texture2D(art,center+nearOrbit).b;
+        float flow=mix(farLight,nearLight,band);
+        plasma.rgb*=.87+.31*flow+.17*mix(ring,front,band);
+        gl_FragColor=plasma;
       }`);
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
