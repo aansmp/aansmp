@@ -324,11 +324,7 @@ nav .discord-icon{width:1.35em;height:1.35em;flex:none}
 @media(prefers-reduced-motion:reduce){.sky-move{transition:none}}
 </style>
 <style>
-.hero .singularity-core{position:absolute;pointer-events:none;left:50%;top:0;width:calc(var(--scene-width) * .33436);height:auto;transform:translate(-50%,-15.4%);filter:drop-shadow(0 0 16px #8728ee52)}
-@media(prefers-reduced-motion:no-preference){
-.hero .singularity-core{animation:plasma 8s ease-in-out infinite alternate}
-@keyframes plasma{to{filter:brightness(1.15) drop-shadow(0 0 24px #ad46ff80)}}
-}
+.hero .singularity-core{position:absolute;pointer-events:none;left:50%;top:0;width:calc(var(--scene-width) * .401235);height:auto;transform:translate(-50%,-19.5%);filter:drop-shadow(0 0 16px #8728ee52)}
 </style>
 </head>
 <body id="top">
@@ -681,9 +677,10 @@ function aurora(c,w,h,t,hero){
     ctx.setTransform(scale,0,0,scale,0,0);
     const artHeight=w*(matchMedia("(max-width:800px)").matches?1.12:1)*809/1944;
     const unit=artHeight/809;
-    cx=w/2-3*unit;
-    cy=236*unit;
-    r=152*unit;
+    const diameter=780*unit;
+    cx=w/2-.004*diameter;
+    cy=(.518-.195)*diameter;
+    r=.234*diameter;
     // Seed particles across the cover, including the inner orbits.
     stars=Array.from({length:Math.min(160,Math.max(48,Math.ceil(w*h/8400)))},()=>{
       const horizontal=Math.random()<w/(w+h);
@@ -695,6 +692,41 @@ function aurora(c,w,h,t,hero){
         duration:7+distance/120+Math.random()*5,phase:Math.random()*tau,
         size:1.2+Math.random()*2.5};
     });
+  }
+  // Project orbiting plasma into the tilted foreground band and lensed back arc.
+  const filaments=Array.from({length:108},(_,i)=>{
+    const lane=(i*.618034)%1;
+    return {lane,phase:i*2.4,speed:tau/(19+15*lane),span:.12+.48*((i*.37)%1),
+      color:['#ab51ff','#f0adff','#ffedfc','#8531ea'][i%4]};
+  });
+  function drawDisk(time){
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(-.174);
+    ctx.scale(r,r);
+    ctx.lineCap='round';
+    for(const f of filaments){
+      const a=f.phase+time*f.speed;
+      const radius=1.36+.63*f.lane;
+      ctx.beginPath();
+      for(let j=0;j<=12;j++){
+        const angle=a-f.span*j/12;
+        const z=Math.sin(angle);
+        const lens=Math.max(0,-z);
+        const x=Math.cos(angle)*radius/(1+.49*lens);
+        const y=z*(.055+.29*f.lane+.014*Math.sin(5*angle+f.phase))
+          -lens*(1.04+.22*f.lane);
+        if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=f.color;
+      ctx.globalAlpha=.08+.06*Math.sin(f.phase);
+      ctx.lineWidth=.035+.018*f.lane;
+      ctx.stroke();
+      ctx.globalAlpha=.28+.17*Math.cos(f.phase);
+      ctx.lineWidth=.006+.005*f.lane;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
   let vortexTime=0,previousFrame=null;
   function paint(now){
@@ -717,6 +749,7 @@ function aurora(c,w,h,t,hero){
     ctx.globalCompositeOperation="destination-out";
     ctx.fill();
     ctx.restore();
+    drawDisk(vortexTime/0.8);
     for(const p of stars){
       const u=(p.offset+vortexTime/p.duration)%1;
       const length=Math.max(p.distance-r, r*.8);
