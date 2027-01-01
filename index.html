@@ -731,36 +731,47 @@ function aurora(c,w,h,t,hero){
       uniform sampler2D art;
       uniform float time;
       const vec2 center=vec2(.496,.518);
-      // Traveling waves carry the texture clockwise. Integer harmonics keep
-      // the angular seam continuous, without resetting or blending frames.
-      float stream(float a,float lane){
-        return .56*sin(5.*a+lane)+.29*sin(9.*a-1.4*lane)+.15*sin(16.*a+2.*lane);
+      // Periodic material coordinates. Only azimuth changes with time.
+      float hash(vec2 p){
+        vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
+        v+=dot(v,v.yzx+33.33);
+        return fract((v.x+v.y)*v.z);
+      }
+      float grain(float azimuth,float lane,float tiles){
+        vec2 p=vec2(fract(azimuth)*tiles,lane);
+        vec2 i=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        vec2 j=vec2(mod(i.x+1.,tiles),i.y);
+        vec2 up=vec2(0.,1.);
+        return mix(mix(hash(i),hash(j),f.x),mix(hash(i+up),hash(j+up),f.x),f.y);
+      }
+      float material(float angle,float lane){
+        float u=(angle-time*.25625)/6.283185307;
+        float v=lane*33.;
+        // Carry the source plasma around the orbit without stretching its radius.
+        float theta=6.283185307*u;
+        vec2 orbit=vec2(cos(theta),sin(theta));
+        float textureLight=texture2D(art,center+orbit*(.274+lane*.64)).g;
+        return .35*grain(u,v,13.)+.27*grain(u,v*4.,32.)+
+               .18*grain(u,v*11.,87.)+.20*textureLight;
       }
       void main(){
         vec2 p=mat2(.985,.173,-.173,.985)*(uv-center);
         float r=length(p);
         float h=p.y-.032+.042*p.x*p.x;
-        float band=1.-smoothstep(.045,.105,abs(h));
-        float turn=time*.25625;
-        float a=atan(p.y,p.x+.000001)-turn;
-        float ring=stream(a,34.*r);
-        float front=stream(-p.x*3.6-turn,40.*h);
-        float envelope=smoothstep(.228,.29,r)*(1.-smoothstep(.395,.49,r));
-        vec2 arc=p*(1.+.024*ring*envelope);
-        float slide=.005*front*(1.-smoothstep(.34,.48,abs(p.x)));
-        vec2 strip=p+vec2(slide,.0045*front-.084*p.x*slide);
-        vec2 q=mix(arc,strip,band);
-        vec4 plasma=texture2D(art,center+mat2(.985,-.173,.173,.985)*q);
-        // Sample the original disk along closed orbits, including the
-        // near side, where clockwise motion projects from right to left.
-        float b=-p.x*3.6-turn;
-        vec2 orbit=vec2(cos(a),sin(a))*r;
-        vec2 nearOrbit=vec2(cos(b),sin(b))*(.28+h*.6);
-        float farLight=texture2D(art,center+orbit).b;
-        float nearLight=texture2D(art,center+nearOrbit).b;
-        float flow=mix(farLight,nearLight,band);
-        plasma.rgb*=.87+.31*flow+.17*mix(ring,front,band);
-        gl_FragColor=plasma;
+        float band=1.-smoothstep(.043,.092,abs(h));
+        // The front half projects right to left. The back half is lensed
+        // up around the shadow. Both use the same clockwise angular velocity.
+        float arc=atan(p.y,p.x+.000001);
+        float front=acos(clamp(p.x/.48,-1.,1.));
+        float m=mix(material(arc,r-.275),material(front,h),band);
+        // Fix the silhouette, lensing and shadow in screen space.
+        vec4 artPixel=texture2D(art,uv);
+        float intensity=dot(artPixel.rgb,vec3(.25,.5,.25));
+        float gain=exp2((m-.45)*4.1);
+        vec3 color=artPixel.rgb*gain;
+        color+=vec3(.22,.10,.26)*max(0.,gain-1.)*sqrt(intensity);
+        gl_FragColor=vec4(min(color,vec3(artPixel.a)),artPixel.a);
       }`);
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
