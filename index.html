@@ -731,47 +731,38 @@ function aurora(c,w,h,t,hero){
       uniform sampler2D art;
       uniform float time;
       const vec2 center=vec2(.496,.518);
-      // Periodic material coordinates. Only azimuth changes with time.
-      float hash(vec2 p){
-        vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
-        v+=dot(v,v.yzx+33.33);
-        return fract((v.x+v.y)*v.z);
+      // Unwrap the uninterrupted upper arc of the artwork into a seamless
+      // plasma strip. Crossfade only the join in material space.
+      vec4 sampleArc(float u,float radius){
+        float angle=3.58+u*2.04;
+        return texture2D(art,center+radius*vec2(cos(angle),sin(angle)));
       }
-      float grain(float azimuth,float lane,float tiles){
-        vec2 p=vec2(fract(azimuth)*tiles,lane);
-        vec2 i=floor(p), f=fract(p);
-        f=f*f*(3.-2.*f);
-        vec2 j=vec2(mod(i.x+1.,tiles),i.y);
-        vec2 up=vec2(0.,1.);
-        return mix(mix(hash(i),hash(j),f.x),mix(hash(i+up),hash(j+up),f.x),f.y);
-      }
-      float material(float angle,float lane){
-        float u=(angle-time*.25625)/6.283185307;
-        float v=lane*33.;
-        // Carry the source plasma around the orbit without stretching its radius.
-        float theta=6.283185307*u;
-        vec2 orbit=vec2(cos(theta),sin(theta));
-        float textureLight=texture2D(art,center+orbit*(.274+lane*.64)).g;
-        return .35*grain(u,v,13.)+.27*grain(u,v*4.,32.)+
-               .18*grain(u,v*11.,87.)+.20*textureLight;
+      vec4 orbit(float angle,float radius){
+        float u=fract((angle-time*.25625)*.47746483);
+        vec4 color=sampleArc(.18+.82*u,radius);
+        if(u>.78)color=mix(color,sampleArc(.82*(u-1.)+.18,radius),smoothstep(.78,1.,u));
+        return color;
       }
       void main(){
         vec2 p=mat2(.985,.173,-.173,.985)*(uv-center);
         float r=length(p);
         float h=p.y-.032+.042*p.x*p.x;
-        float band=1.-smoothstep(.043,.092,abs(h));
-        // The front half projects right to left. The back half is lensed
-        // up around the shadow. Both use the same clockwise angular velocity.
         float arc=atan(p.y,p.x+.000001);
-        float front=acos(clamp(p.x/.48,-1.,1.));
-        float m=mix(material(arc,r-.275),material(front,h),band);
-        // Fix the silhouette, lensing and shadow in screen space.
-        vec4 artPixel=texture2D(art,uv);
-        float intensity=dot(artPixel.rgb,vec3(.25,.5,.25));
-        float gain=exp2((m-.45)*4.1);
-        vec3 color=artPixel.rgb*gain;
-        color+=vec3(.22,.10,.26)*max(0.,gain-1.)*sqrt(intensity);
-        gl_FragColor=vec4(min(color,vec3(artPixel.a)),artPixel.a);
+        vec4 ring=orbit(arc,r);
+        float upper=1.-smoothstep(-.08,.12,p.y);
+        ring*=mix(1.-smoothstep(.236,.259,r),1.,upper);
+        ring*=1.-smoothstep(.315,.42,r);
+        ring.rgb*=mix(.78,1.12,upper);
+        float x=p.x/.48;
+        float depth=sqrt(max(0.,1.-x*x));
+        float front=acos(clamp(x,-1.,1.));
+        float lane=h/(.35+.65*depth);
+        vec4 disk=orbit(front+lane*3.,.237+abs(lane)*1.32);
+        disk.rgb*=1.18-.27*x;
+        disk*=1.-smoothstep(.81,1.,abs(x));
+        disk*=1.-smoothstep(.039,.109,abs(lane));
+        vec4 result=disk+ring*(1.-disk.a);
+        gl_FragColor=vec4(min(result.rgb,vec3(result.a)),result.a);
       }`);
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
