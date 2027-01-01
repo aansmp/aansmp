@@ -772,9 +772,9 @@ function aurora(c,w,h,t,hero){
         vec2 strip=p+vec2(slide,.0045*front-.084*p.x*slide);
         vec2 q=mix(arc,strip,band);
         vec4 plasma=texture2D(art,center+mat2(.985,-.173,.173,.985)*q);
-        // One clockwise turn every 40 seconds. The projection reverses
+        // One clockwise turn every 32 seconds. The projection reverses
         // horizontal motion on the near side while keeping the disk tilted.
-        float spin=time/40.;
+        float spin=time/32.;
         float azimuth=atan(q.y,q.x+.000001)/6.2831853;
         float frontAngle=acos(clamp(q.x/.49,-1.,1.))/6.2831853;
         vec3 farTex=travel(3.*(azimuth-spin),length(q),false);
