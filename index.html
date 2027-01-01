@@ -324,6 +324,7 @@ nav .discord-icon{width:1.35em;height:1.35em;flex:none}
 @media(prefers-reduced-motion:reduce){.sky-move{transition:none}}
 </style>
 <style>
+.hero .singularity-core[hidden]{display:none}
 .hero .singularity-core{position:absolute;pointer-events:none;left:50%;top:0;width:calc(var(--scene-width) * .401235);height:auto;transform:translate(-50%,-19.5%);filter:drop-shadow(0 0 16px #8728ee52)}
 </style>
 </head>
@@ -693,41 +694,90 @@ function aurora(c,w,h,t,hero){
         size:1.2+Math.random()*2.5};
     });
   }
-  // Project orbiting plasma into the tilted foreground band and lensed back arc.
-  const filaments=Array.from({length:108},(_,i)=>{
-    const lane=(i*.618034)%1;
-    return {lane,phase:i*2.4,speed:tau/(19+15*lane),span:.12+.48*((i*.37)%1),
-      color:['#ab51ff','#f0adff','#ffedfc','#8531ea'][i%4]};
-  });
-  function drawDisk(time){
-    ctx.save();
-    ctx.translate(cx,cy);
-    ctx.rotate(-.174);
-    ctx.scale(r,r);
-    ctx.lineCap='round';
-    for(const f of filaments){
-      const a=f.phase+time*f.speed;
-      const radius=1.36+.63*f.lane;
-      ctx.beginPath();
-      for(let j=0;j<=12;j++){
-        const angle=a-f.span*j/12;
-        const z=Math.sin(angle);
-        const lens=Math.max(0,-z);
-        const x=Math.cos(angle)*radius/(1+.49*lens);
-        const y=z*(.055+.29*f.lane+.014*Math.sin(5*angle+f.phase))
-          -lens*(1.04+.22*f.lane);
-        if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      }
-      ctx.strokeStyle=f.color;
-      ctx.globalAlpha=.08+.06*Math.sin(f.phase);
-      ctx.lineWidth=.035+.018*f.lane;
-      ctx.stroke();
-      ctx.globalAlpha=.28+.17*Math.cos(f.phase);
-      ctx.lineWidth=.006+.005*f.lane;
-      ctx.stroke();
-    }
-    ctx.restore();
+  // Render the original WebP itself, retaining the image as a static fallback.
+  const core=document.querySelector('img.singularity-core');
+  const disk=document.createElement('canvas');
+  disk.className='singularity-core';
+  disk.setAttribute('aria-hidden','true');
+  disk.hidden=true;
+  core.after(disk);
+  let drawDisk=null;
+  function staticDisk(){
+    disk.hidden=true;
+    core.hidden=false;
   }
+  function prepareDisk(){
+    const gl=disk.getContext('webgl',{antialias:false,depth:false});
+    if(!gl||!core.naturalWidth)return;
+    disk.width=disk.height=Math.min(core.naturalWidth,Math.ceil(w*.46*(devicePixelRatio||1)));
+    const program=gl.createProgram();
+    function attach(type,source){
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,source);
+      gl.compileShader(shader);
+      gl.attachShader(program,shader);
+      gl.deleteShader(shader);
+    }
+    attach(gl.VERTEX_SHADER,`
+      attribute vec2 pos;
+      varying vec2 uv;
+      void main(){
+        uv=vec2(.5+.5*pos.x,.5-.5*pos.y);
+        gl_Position=vec4(pos,0.,1.);
+      }`);
+    attach(gl.FRAGMENT_SHADER,`
+      precision highp float;
+      varying vec2 uv;
+      uniform sampler2D art;
+      uniform float time;
+      const vec2 center=vec2(.496,.518);
+      // Trace the luminous band in the plane of the disk. Away from the
+      // foreground, follow the curved image around the photon ring.
+      vec4 trace(vec2 p,float age,float band,float radius){
+        float angle=age*.20*clamp(.275/max(radius,.1),.62,1.25);
+        float c=cos(angle),s=sin(angle);
+        vec2 arc=mat2(c,-s,s,c)*p;
+        float slide=age*(.072-.050*smoothstep(.13,.27,abs(p.x)))*(1.-smoothstep(.43,.50,abs(p.x)));
+        vec2 front=vec2(p.x+slide,p.y-.042*(2.*p.x+slide)*slide);
+        vec2 q=mix(arc,front,band);
+        q=mix(q,p,band*smoothstep(.14,.23,abs(p.x))*(1.-smoothstep(.25,.32,abs(p.x))));
+        return texture2D(art,center+mat2(.985,-.173,.173,.985)*q);
+      }
+      void main(){
+        vec2 p=mat2(.985,.173,-.173,.985)*(uv-center);
+        float radius=length(p);
+        float band=1.-smoothstep(.052,.112,abs(p.y-.032+.042*p.x*p.x));
+        // Stagger two advected samples so no texture jumps at the loop seam.
+        float phase=fract(time/2.8+radius*.65+p.x*.84);
+        float other=fract(phase+.5);
+        float weight=.5-.5*cos(6.2831853*phase);
+        gl_FragColor=mix(trace(p,(other-.5)*2.8,band,radius),
+                         trace(p,(phase-.5)*2.8,band,radius),weight);
+      }`);
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
+    gl.useProgram(program);
+    gl.viewport(0,0,disk.width,disk.height);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const pos=gl.getAttribLocation(program,'pos');
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,core);
+    const time=gl.getUniformLocation(program,'time');
+    drawDisk=seconds=>{
+      gl.uniform1f(time,seconds);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      if(disk.hidden){disk.hidden=false;core.hidden=true}
+    };
+  }
+  disk.addEventListener('webglcontextlost',e=>{e.preventDefault();drawDisk=null;staticDisk()});
+  disk.addEventListener('webglcontextrestored',prepareDisk);
   let vortexTime=0,previousFrame=null;
   function paint(now){
     frame=requestAnimationFrame(paint);
@@ -749,7 +799,7 @@ function aurora(c,w,h,t,hero){
     ctx.globalCompositeOperation="destination-out";
     ctx.fill();
     ctx.restore();
-    drawDisk(vortexTime/0.8);
+    drawDisk?.(vortexTime/0.8);
     for(const p of stars){
       const u=(p.offset+vortexTime/p.duration)%1;
       const length=Math.max(p.distance-r, r*.8);
@@ -787,11 +837,13 @@ function aurora(c,w,h,t,hero){
   function sync(){
     cancelAnimationFrame(frame);
     previousFrame=null;
-
+    if(reduced.matches)staticDisk();
     ctx.clearRect(0,0,w,h);
     if(visible&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(paint);
   }
   resize();
+  if(core.complete)prepareDisk();
+  else core.addEventListener("load",prepareDisk,{once:true});
   new ResizeObserver(resize).observe(canvas.parentElement);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
   reduced.addEventListener("change",sync);
